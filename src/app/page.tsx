@@ -1,69 +1,189 @@
-import Image from "next/image";
+import { Hammer, ShieldCheck, Workflow } from "lucide-react";
 
-export default function Home() {
+import { ArticlePreview } from "@/components/marketing/article-preview";
+import { Hero } from "@/components/marketing/hero";
+import { ProductCard } from "@/components/marketing/product-card";
+import { ServiceCard } from "@/components/marketing/service-card";
+import { Button } from "@/components/ui/button";
+import { CtaSection } from "@/components/ui/cta-section";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { articles } from "@/lib/data/insights";
+import { products } from "@/lib/data/products";
+import { services } from "@/lib/data/services";
+
+const CAPABILITIES = [
+  {
+    icon: Workflow,
+    title: "Agentic systems",
+    description:
+      "AI agents that plan across multiple steps, take real actions through your tools, and know when to stop and ask for approval.",
+  },
+  {
+    icon: Hammer,
+    title: "Engineering-grade software",
+    description:
+      "Products and integrations built to run as part of a real business, not demos — with the testing and documentation that implies.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Accountable automation",
+    description:
+      "Automation designed with clear approval points and audit trails, so speed never comes at the cost of oversight.",
+  },
+];
+
+const APPROACH = [
+  {
+    step: "Understand",
+    description:
+      "We start with the actual process or problem, not a predefined tool. What's the current workflow, who's involved, and where does it break down?",
+  },
+  {
+    step: "Design",
+    description:
+      "We design the system around that process, deciding deliberately what should run autonomously and where a person needs to stay in the loop.",
+  },
+  {
+    step: "Build & operate",
+    description:
+      "We build against your real tools and data, then hand over documentation and monitoring so the system stays accountable after launch.",
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <Hero />
+
+      <section className="border-b border-border">
+        <div className="container-page py-20 sm:py-24">
+          <SectionHeading
+            eyebrow="Who we are"
+            title="A technology company building a portfolio of intelligent products"
+            description="RayneOps develops intelligent software products, autonomous AI agents, engineering tools, and workflow automation solutions for individuals, founders, engineers, and organizations. We operate a portfolio of proprietary products alongside a client-facing technology solutions division."
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      </section>
+
+      <section className="border-b border-border">
+        <div className="container-page py-20 sm:py-24">
+          <SectionHeading
+            eyebrow="Capabilities"
+            title="How we think about building intelligent systems"
+            align="center"
+            className="mx-auto"
+          />
+          <div className="mt-12 grid gap-6 sm:grid-cols-3">
+            {CAPABILITIES.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-lg border border-border bg-surface p-6"
+              >
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-accent-soft text-accent">
+                  <item.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 font-display text-lg font-semibold text-fg">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-fg-muted">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="container-page py-20 sm:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading
+              eyebrow="Product ecosystem"
+              title="Intelligent products for founders, engineers, and individuals"
+              description="Each product is built around a specific kind of work. Development status is shown on every product so you always know what's available today."
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <Button href="/products" variant="secondary">
+              View all products
+            </Button>
+          </div>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard key={product.slug} product={product} />
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="container-page py-20 sm:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading
+              eyebrow="RayneOps Solutions"
+              title="AI engineering and automation for your organization"
+              description="Our commercial services division helps startups, SMEs, and growing organizations put agentic AI and automation to work on their own operations."
+            />
+            <Button href="/solutions" variant="secondary">
+              Explore Solutions
+            </Button>
+          </div>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {services.slice(0, 3).map((service) => (
+              <ServiceCard key={service.slug} service={service} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="container-page py-20 sm:py-24">
+          <SectionHeading
+            eyebrow="How we work"
+            title="Our approach to engineering intelligent systems"
+            description="Every engagement, whether it's a product on our roadmap or a client project, follows the same discipline."
+          />
+          <ol className="mt-12 grid gap-8 sm:grid-cols-3">
+            {APPROACH.map((item, index) => (
+              <li key={item.step} className="rounded-lg border border-border bg-surface p-6">
+                <span className="font-display text-sm font-semibold text-accent">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-3 font-display text-lg font-semibold text-fg">
+                  {item.step}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-fg-muted">
+                  {item.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="container-page py-20 sm:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading
+              eyebrow="Insights"
+              title="Recent thinking from RayneOps"
+            />
+            <Button href="/insights" variant="secondary">
+              View all insights
+            </Button>
+          </div>
+          <div className="mt-12 grid gap-6 sm:grid-cols-3">
+            {articles.slice(0, 3).map((article) => (
+              <ArticlePreview key={article.slug} article={article} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <CtaSection
+        title="Let's build what's next."
+        description="Whether you're exploring our products or need a custom AI system for your organization, we're ready to talk about what you're trying to build."
+        primaryCta={{ label: "Explore Our Products", href: "/products" }}
+        secondaryCta={{ label: "Work With Us", href: "/contact" }}
+      />
+    </>
   );
 }

@@ -1,0 +1,48 @@
+import Link from "next/link";
+
+import { Logo } from "@/components/marketing/logo";
+import { footerNav } from "@/lib/data/nav";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-border">
+      <div className="container-page py-16">
+        <div className="grid gap-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div>
+            <Logo showTagline />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-muted">
+              RayneOps builds intelligent software, autonomous AI agents, and
+              automation solutions for individuals, founders, and
+              organizations.
+            </p>
+          </div>
+
+          {footerNav.map((column) => (
+            <div key={column.heading}>
+              <h3 className="text-sm font-semibold text-fg">
+                {column.heading}
+              </h3>
+              <ul className="mt-4 space-y-3">
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-fg-muted transition-colors hover:text-fg"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-8 text-sm text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; 2026 RayneOps. All rights reserved.</p>
+          <p>Engineering Intelligence. Automating Possibilities.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
