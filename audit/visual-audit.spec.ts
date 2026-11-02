@@ -42,7 +42,6 @@ test.describe("visual audit", () => {
         });
 
         if (overflow.scrollWidth > overflow.clientWidth + 1) {
-          // eslint-disable-next-line no-console
           console.warn(
             `[overflow] ${pageDef.name} @ ${viewport.name}: scrollWidth=${overflow.scrollWidth} clientWidth=${overflow.clientWidth}`,
           );
@@ -54,7 +53,6 @@ test.describe("visual audit", () => {
             .analyze();
 
           if (results.violations.length > 0) {
-            // eslint-disable-next-line no-console
             console.warn(
               `[a11y] ${pageDef.name}:`,
               JSON.stringify(

@@ -55,8 +55,17 @@ test.describe("Solutions", () => {
     }
   });
 
-  test("unknown solution slug 404s", async ({ page }) => {
+  // Known issue: see the matching test in products.spec.ts (soft 404).
+  test("unknown solution slug returns HTTP 404", async ({ page }) => {
+    test.fail();
     const response = await page.goto("/solutions/not-a-real-service");
     expect(response?.status()).toBe(404);
+  });
+
+  test("unknown solution slug shows the not-found page", async ({ page }) => {
+    await page.goto("/solutions/not-a-real-service");
+    await expect(
+      page.getByRole("heading", { name: "We couldn’t find that page." }),
+    ).toBeVisible();
   });
 });

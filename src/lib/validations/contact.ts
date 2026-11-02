@@ -32,13 +32,13 @@ export const contactFormSchema = z.object({
   inquiryType: z.enum(inquiryTypes, {
     message: "Select an inquiry type.",
   }),
-  serviceInterest: z.enum(serviceInterests).optional(),
+  serviceInterest: z.enum(serviceInterests).optional().or(z.literal("")),
   projectDescription: z
     .string()
     .trim()
     .min(20, "Tell us a bit more about the project (at least 20 characters).")
     .max(4000),
-  budgetRange: z.enum(budgetRanges).optional(),
+  budgetRange: z.enum(budgetRanges).optional().or(z.literal("")),
   consent: z.literal(true, {
     message: "You must agree before submitting this form.",
   }),

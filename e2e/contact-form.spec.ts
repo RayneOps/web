@@ -39,7 +39,7 @@ test.describe("Contact form", () => {
   });
 
   test("submits successfully with valid data (API mocked)", async ({ page }) => {
-    await page.route("/api/contact", async (route) => {
+    await page.route("**/api/contact", async (route) => {
       await route.fulfill({ json: { ok: true } });
     });
 
@@ -65,7 +65,7 @@ test.describe("Contact form", () => {
   test("shows a server error message when the API call fails (API mocked)", async ({
     page,
   }) => {
-    await page.route("/api/contact", async (route) => {
+    await page.route("**/api/contact", async (route) => {
       await route.fulfill({
         status: 429,
         json: { ok: false, error: "Too many requests. Please try again later." },
@@ -86,7 +86,7 @@ test.describe("Contact form", () => {
 
     await page.getByRole("button", { name: "Send message" }).click();
 
-    await expect(page.getByRole("alert")).toContainText(
+    await expect(page.locator('p[role="alert"]')).toContainText(
       "Too many requests. Please try again later.",
     );
   });

@@ -48,8 +48,8 @@ export async function sendContactNotification(
     <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
     <p><strong>Organization:</strong> ${escapeHtml(data.organization || "—")}</p>
     <p><strong>Inquiry type:</strong> ${escapeHtml(data.inquiryType)}</p>
-    <p><strong>Service interest:</strong> ${escapeHtml(data.serviceInterest ?? "—")}</p>
-    <p><strong>Budget range:</strong> ${escapeHtml(data.budgetRange ?? "—")}</p>
+    <p><strong>Service interest:</strong> ${escapeHtml(data.serviceInterest || "—")}</p>
+    <p><strong>Budget range:</strong> ${escapeHtml(data.budgetRange || "—")}</p>
     <p><strong>Project description:</strong></p>
     <p>${escapeHtml(data.projectDescription).replace(/\n/g, "<br />")}</p>
   `;

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "audit:visual": "playwright test -c playwright.audit.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.0",

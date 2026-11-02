@@ -50,6 +50,15 @@ describe("contactFormSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  it("accepts the default empty values of the optional select fields", () => {
+    const result = contactFormSchema.safeParse({
+      ...validPayload,
+      serviceInterest: "",
+      budgetRange: "",
+    });
+    expect(result.success).toBe(true);
+  });
+
   it("allows the honeypot field to hold any string without failing validation", () => {
     const result = contactFormSchema.safeParse({
       ...validPayload,
