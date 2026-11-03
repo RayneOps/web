@@ -1,14 +1,22 @@
 import type { MetadataRoute } from "next";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { absoluteUrl } from "@/lib/config/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/api/",
+      disallow: [
+        "/api/",
+        "/admin",
+        "/early-access/invite/",
+        "/early-access/manage",
+        "/newsletter/confirm",
+        "/newsletter/unsubscribe",
+        "/newsletter/preferences",
+      ],
     },
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ContactForm } from "@/components/forms/contact-form";
 import { SectionHeading } from "@/components/ui/section-heading";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Contact",
   description:
     "Tell RayneOps about your AI automation project, custom software need, or partnership inquiry.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

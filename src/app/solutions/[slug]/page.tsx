@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CtaSection } from "@/components/ui/cta-section";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getService, services } from "@/lib/data/services";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { serviceSchema } from "@/lib/seo/schema";
 
 export function generateStaticParams() {
   return services.map((service) => ({ slug: service.slug }));
@@ -19,10 +22,11 @@ export async function generateMetadata({
   const service = getService(slug);
   if (!service) return {};
 
-  return {
+  return buildPageMetadata({
     title: service.name,
     description: service.shortDescription,
-  };
+    path: `/solutions/${service.slug}`,
+  });
 }
 
 export default async function ServicePage({
@@ -37,6 +41,7 @@ export default async function ServicePage({
 
   return (
     <>
+      <JsonLd data={serviceSchema(service)} />
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },

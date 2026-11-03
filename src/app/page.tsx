@@ -1,4 +1,5 @@
 import { Hammer, ShieldCheck, Workflow } from "lucide-react";
+import type { Metadata } from "next";
 
 import { ArticlePreview } from "@/components/marketing/article-preview";
 import { Hero } from "@/components/marketing/hero";
@@ -10,6 +11,14 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { articles } from "@/lib/data/insights";
 import { products } from "@/lib/data/products";
 import { services } from "@/lib/data/services";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Engineering Intelligence. Automating Possibilities.",
+  description:
+    "RayneOps develops intelligent software products, autonomous AI agents, engineering tools, and workflow automation solutions for individuals, founders, engineers, and organizations.",
+  path: "/",
+});
 
 const CAPABILITIES = [
   {
@@ -174,6 +183,25 @@ export default function HomePage() {
             {articles.slice(0, 3).map((article) => (
               <ArticlePreview key={article.slug} article={article} />
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="container-page grid gap-10 py-20 sm:py-24 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">RayneChat early access</p>
+            <h2 className="balance-text mt-3 font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+              Applications for the first cohort are open
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-fg-muted">
+              Apply to test RayneChat in a small cohort and help shape it before it opens more widely. Applications for the
+              first cohort close on November 13, 2026. Approval is not automatic.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-4 lg:justify-end">
+            <Button href="/early-access" size="lg">Read about early access</Button>
+            <Button href="/developer-hub#newsletter" variant="secondary" size="lg">Get RayneOps Weekly</Button>
           </div>
         </div>
       </section>

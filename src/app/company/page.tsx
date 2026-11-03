@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ProductCard } from "@/components/marketing/product-card";
 import { CtaSection } from "@/components/ui/cta-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { products } from "@/lib/data/products";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Company",
   description:
     "RayneOps is an independent technology company building intelligent software, AI agents, and automation — organized around a portfolio of products and a client solutions division.",
-};
+  path: "/company",
+});
 
 export default function CompanyPage() {
   return (
@@ -105,30 +108,6 @@ export default function CompanyPage() {
             {products.map((product) => (
               <ProductCard key={product.slug} product={product} />
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-b border-border">
-        <div className="container-page py-16 sm:py-20">
-          <h2 className="font-display text-2xl font-semibold text-fg">
-            Founder
-          </h2>
-          <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start">
-            <div
-              aria-hidden="true"
-              className="h-20 w-20 shrink-0 rounded-full border border-border bg-surface"
-            />
-            <div>
-              <p className="font-medium text-fg">Founder name — placeholder</p>
-              <p className="mt-1 text-sm text-fg-muted">
-                Founder bio pending — this section is a placeholder until an
-                approved biography and portrait are supplied. It is kept
-                separate from the company&rsquo;s core messaging intentionally:
-                RayneOps is organized around its products and technology,
-                not its founder.
-              </p>
-            </div>
           </div>
         </div>
       </section>

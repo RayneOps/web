@@ -2,85 +2,82 @@
 
 ## Stack
 
-- **Next.js 16** (App Router, Turbopack, React 19, TypeScript strict mode)
-- **Tailwind CSS v4** (CSS-first config via `@theme` in `src/app/globals.css`)
-- **next-themes** for light/dark theme switching (class-based, respects system preference by default, dark-first)
-- **react-hook-form + zod** for the contact form
-- **lucide-react** for interface icons
-- **motion** installed for future restrained animation use (not required by any current page)
-- **Vitest + React Testing Library** for unit/component tests
+- Next.js 16 (App Router, Cache Components, Turbopack), React 19, TypeScript strict mode.
+- Tailwind CSS v4, design tokens in `src/app/globals.css`.
+- Zod for validation on every public input. react-hook-form on client forms.
+- Supabase (Postgres, service-role access only) for applications, subscribers, and privacy requests.
+- Brevo for transactional email.
+- Upstash Redis for shared rate limits, with an in-memory fallback.
+- Vitest (unit) and Playwright (end-to-end, accessibility, and visual audit).
 
-There is no separate backend. The one piece of server logic — the contact
-form's email notification — is a single Next.js Route Handler
-(`src/app/api/contact/route.ts`), which is enough for this site's needs and
-avoids standing up infrastructure nothing else here requires.
-
-## Directory structure
+## Layout
 
 ```
 src/
-  app/                    Routes (App Router). One folder per route segment.
-    products/[slug]/      Dynamic product pages (VenturePilot, OpenOrbit, ForgeMind, Orvia)
-    solutions/[slug]/      Dynamic service pages (the 5 RayneOps Solutions offerings)
-    insights/[slug]/       Dynamic article pages
-    api/contact/route.ts   Contact form submission handler
-    sitemap.ts, robots.ts  Generated from the same data used to render the site
-    icon.svg, apple-icon.tsx, opengraph-image.tsx   Next.js metadata-file conventions for favicons/social images
+  app/                    Routes. Public pages, API route handlers, /admin.
+    api/                  early-access, newsletter, privacy-requests, integrations, cron, contact
+    early-access/         Landing, apply, invite/[token], manage
+    newsletter/           confirm, unsubscribe, preferences
+    products/[slug]/      Software products and engineering/commerce ventures
+    developer-hub/        Tools directory and RayneOps Weekly signup
+    admin/                Passphrase-protected administration (noindex)
+    proxy.ts              (src/proxy.ts) 404 rewrite for unknown detail slugs
+    sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg
   components/
-    layout/                Navbar, mobile nav, footer, breadcrumbs, theme provider/switcher
-    ui/                    Generic, content-agnostic primitives (Button, Card, StatusBadge, FaqAccordion, CtaSection, SectionHeading)
-    marketing/             Content-aware building blocks (Logo, ProductCard, ServiceCard, ArticlePreview, Hero, the hero graphic)
-    forms/                 ContactForm (the only form on the site)
+    layout/               Navbar, mobile nav, footer, breadcrumbs (emits BreadcrumbList), cookie banner
+    marketing/            Venture detail template, product card, service card, hero
+    forms/                Client forms: contact, early access, newsletter, privacy, manage, invite
+    admin/                Login form
+    seo/                  JSON-LD renderer
+    ui/                   Button, status badge, section heading, CTA, FAQ
   lib/
-    data/                  Single source of truth for products, services, nav, insights, and status labels — see "Content model" below
-    validations/           Zod schemas
-    email/                 Brevo integration
-    rate-limit.ts, utils.ts
-brand-assets/              Source SVGs for the logo system — see BRAND_GUIDELINES.md
+    config/               site.ts (URLs, RayneChat timeline), server-env.ts (secrets, flags)
+    data/                 products, ventures, services, insights, developer-hub, status, nav, catalog
+    db/                   store.ts (interface), supabase-store.ts, memory-store.ts (tests only), index.ts
+    early-access/         timeline and service (state machine, invitations, activation)
+    newsletter/           subscribe, confirm, unsubscribe, preferences
+    privacy/              cookie consent helpers, privacy-request service
+    security/             tokens, HMAC integration signatures, admin session
+    email/                Brevo transport, templates
+    seo/                  metadata builder, JSON-LD builders
+    validations/          Zod schemas (contact, corporate)
+    analytics/            consent-gated event hook
+    http/                 API helpers, bounded body reader, client POST helper
+    rate-limit.ts         Upstash or in-memory limiter, scoped per form
+supabase/migrations/      Schema, RLS, redeem_invitation function
+audit/                    Visual and accessibility audit (separate Playwright config)
+e2e/                      End-to-end specs
 ```
 
-## Content model
+## Key design decisions
 
-Products, services, and insight articles are plain TypeScript data arrays
-in `src/lib/data/`, not a CMS or MDX pipeline. This was a deliberate choice
-for a site this size: the content is structured and small enough that a
-typed array is easier to keep consistent (e.g. every product must declare
-a `status`) than a separate content system would be to set up and
-maintain. Each page route reads from these arrays and from `getProduct` /
-`getService` / `getArticle` lookup helpers; dynamic routes use
-`generateStaticParams` so every product/service/article page is static at
-build time.
+**Persistence is behind an interface.** Services take a `RowStore`. Production uses Supabase; the in-memory store exists only so unit tests can exercise the same invariants (unique constraints, single-use redemption). Routes return 503 when storage is not configured.
 
-If the content volume grows significantly (many more articles, frequent
-non-developer edits), migrating `insights` specifically to MDX files is the
-natural next step — the article page component already renders from a
-`body: string[]` shape that maps cleanly onto MDX content.
+**Unavailable is not success.** Every data-backed form returns 503 when the backing service is missing, and the UI shows a warning, not a confirmation. A response says "saved" only after a row was inserted.
 
-### Product status
+**Tokens are never stored in plain text.** Manage tokens, invitation tokens, and newsletter confirm and manage tokens are random, shown once in an email, and stored as SHA-256 hashes.
 
-Every product declares a `status` (`in-development | private-alpha | beta
-| coming-soon | live`) in `src/lib/data/products.ts`. This drives the
-status badge shown everywhere the product appears, the "Planned
-capabilities" vs. "Capabilities" heading on its detail page, and the CTA
-label. Statuses were set conservatively from each product's own repository
-(where `VenturePilot` and `ForgeMind` self-describe as private alpha in
-their READMEs); update this field as real status changes, rather than the
-page templates.
+**Single-use invitations are atomic.** `redeem_invitation` is a single `UPDATE … WHERE status = 'sent' AND expires_at > now() RETURNING *`, so concurrent clicks cannot both succeed.
 
-## Design tokens
+**The website does not grant RayneChat access.** The activation endpoint records a timestamp that the RayneChat backend reports. Entitlements belong to that backend.
 
-All color is defined once as CSS custom properties in
-`src/app/globals.css` — a light palette on `:root` and a dark palette under
-`.dark` (toggled by `next-themes`) — then re-exposed to Tailwind via
-`@theme inline` so components use ordinary utility classes (`bg-surface`,
-`text-fg-muted`, `border-border`) instead of hardcoded colors. This is the
-only place theme colors should be defined; adding a hardcoded hex value
-anywhere else will break theme-switching for that element.
+**Honeypots answer with generic success** and store nothing, so bots get no signal.
 
-## SEO
+**Cache Components.** Pages that depend on request time (`connection()`), cookies, or search parameters place that work inside a `<Suspense>` boundary so the static shell still prerenders. Detail pages for unknown slugs are rejected by the proxy (see `SEO_STRATEGY.md`).
 
-Metadata is set per-route via the App Router's `metadata` / `generateMetadata`
-exports, with a shared title template and default Open Graph/Twitter data
-in the root layout. `sitemap.ts` and `robots.ts` are generated from the
-same product/service/article data the pages render from, so they can't
-drift out of sync with what's actually on the site.
+**Admin is interim.** A single operator passphrase is checked with a constant-time comparison, and a signed httpOnly cookie lasts 8 hours. Server actions re-check the session on every mutation, not only in the page. The plan is to move to RayneOps Command identity.
+
+**Content is code.** Products, services, insights, and the developer directory are typed data in `src/lib/data/`. Changes are reviewed as code.
+
+## Request flow: application
+
+1. Client validates with Zod, then POSTs to `/api/early-access/applications`.
+2. Route checks storage → rate limit → body size → schema → honeypot → application window.
+3. `submitApplication` inserts with `consent_terms_at` and a hashed manage token.
+4. On success the route sends the receipt email. The response reports whether the email was sent.
+
+## Testing
+
+- Unit (`npm test`): state machines, invitation single-use, activation idempotency, newsletter double opt-in, HMAC and admin session, timeline, schemas, metadata and JSON-LD, catalog integrity.
+- End-to-end (`npm run test:e2e`): navigation, mobile menu, product and solution flows, contact form, cookie banner, early-access and newsletter unavailable states, Developer Hub filters, admin gate, SEO headers, unknown-route 404s.
+- Audit (`npm run audit:visual`): screenshots of 15 pages at 375, 768, and 1440 px; horizontal-overflow check; axe WCAG 2A/AA scan at every viewport.

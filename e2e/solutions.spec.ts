@@ -54,10 +54,7 @@ test.describe("Solutions", () => {
       await expect(page).toHaveURL(/\/contact$/);
     }
   });
-
-  // Known issue: see the matching test in products.spec.ts (soft 404).
   test("unknown solution slug returns HTTP 404", async ({ page }) => {
-    test.fail();
     const response = await page.goto("/solutions/not-a-real-service");
     expect(response?.status()).toBe(404);
   });

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ServiceCard } from "@/components/marketing/service-card";
 import { CtaSection } from "@/components/ui/cta-section";
@@ -7,11 +9,12 @@ import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { services } from "@/lib/data/services";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Solutions",
   description:
     "RayneOps Solutions helps startups, SMEs, and growing organizations put AI agents, automation, and custom software to work on real operations.",
-};
+  path: "/solutions",
+});
 
 const USE_CASES = [
   {

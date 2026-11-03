@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 
+import { CookieBanner } from "@/components/layout/cookie-banner";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/config/site";
+import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
 
 import "./globals.css";
 
@@ -19,29 +23,30 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const DEFAULT_TITLE = "RayneOps — Engineering Intelligence. Automating Possibilities.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: getSiteUrl(),
   title: {
-    default: "RayneOps — Engineering Intelligence. Automating Possibilities.",
+    default: DEFAULT_TITLE,
     template: "%s | RayneOps",
   },
-  description:
-    "RayneOps builds intelligent software, autonomous AI agents, and automation solutions for individuals, founders, and organizations.",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   openGraph: {
     type: "website",
-    siteName: "RayneOps",
-    title: "RayneOps — Engineering Intelligence. Automating Possibilities.",
-    description:
-      "RayneOps builds intelligent software, autonomous AI agents, and automation solutions for individuals, founders, and organizations.",
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "RayneOps — Engineering Intelligence. Automating Possibilities.",
-    description:
-      "RayneOps builds intelligent software, autonomous AI agents, and automation solutions for individuals, founders, and organizations.",
+    title: DEFAULT_TITLE,
+    description: SITE_DESCRIPTION,
   },
+  ...(process.env.GOOGLE_SITE_VERIFICATION?.trim()
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION.trim() } }
+    : {}),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -52,12 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <JsonLd data={organizationSchema()} />
+        <JsonLd data={websiteSchema()} />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
@@ -69,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
+          <CookieBanner />
         </ThemeProvider>
       </body>
     </html>

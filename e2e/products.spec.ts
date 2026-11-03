@@ -28,19 +28,19 @@ test.describe("Products", () => {
       page.locator("#main-content").getByText("Private Alpha", { exact: true }).first(),
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "The problem" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Capabilities" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Planned capabilities" })).toBeVisible();
 
     await page.getByRole("link", { name: "Request early access" }).click();
     await expect(page).toHaveURL(/\/contact$/);
   });
 
-  test("detail page for a coming-soon product uses the coming-soon CTA copy", async ({
+  test("detail page for a planned product uses the planned-product CTA copy", async ({
     page,
   }) => {
     await page.goto("/products/orvia");
 
     await expect(
-      page.locator("#main-content").getByText("Coming Soon", { exact: true }).first(),
+      page.locator("#main-content").getByText("Planned", { exact: true }).first(),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Planned capabilities" }),
@@ -54,14 +54,10 @@ test.describe("Products", () => {
     await page.goto("/products/forgemind");
     const main = page.locator("#main-content");
 
-    await expect(page.getByRole("heading", { name: "Related products" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Related ventures" })).toBeVisible();
     await expect(main.getByRole("link", { name: /VenturePilot/ })).toBeVisible();
   });
-
-  // Known issue: with cacheComponents enabled, unknown slugs render the not-found
-  // page with HTTP 200 (soft 404). Tracked in PRELAUNCH_AUDIT.md.
   test("unknown product slug returns HTTP 404", async ({ page }) => {
-    test.fail();
     const response = await page.goto("/products/not-a-real-product");
     expect(response?.status()).toBe(404);
   });

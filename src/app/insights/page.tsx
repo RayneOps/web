@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ArticlePreview } from "@/components/marketing/article-preview";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { articles } from "@/lib/data/insights";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Insights",
   description:
     "Writing from RayneOps on AI engineering, agentic systems, workflow automation, and product development.",
-};
+  path: "/insights",
+});
 
 export default function InsightsPage() {
   return (

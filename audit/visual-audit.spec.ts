@@ -19,6 +19,13 @@ const PAGES = [
   { name: "solution-detail", path: "/solutions/ai-agents-agentic-systems" },
   { name: "company", path: "/company" },
   { name: "contact", path: "/contact" },
+  { name: "early-access", path: "/early-access" },
+  { name: "early-access-apply", path: "/early-access/apply" },
+  { name: "developer-hub", path: "/developer-hub" },
+  { name: "aeryn-systems", path: "/products/aeryn-systems" },
+  { name: "rayneops-store", path: "/products/rayneops-store" },
+  { name: "cookies", path: "/cookies" },
+  { name: "privacy-requests", path: "/privacy/requests" },
 ];
 
 const OUT_DIR = path.resolve(__dirname, "../prelaunch-audit/screenshots");
@@ -47,7 +54,7 @@ test.describe("visual audit", () => {
           );
         }
 
-        if (viewport.name === "desktop") {
+        {
           const results = await new AxeBuilder({ page })
             .withTags(["wcag2a", "wcag2aa"])
             .analyze();

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { JsonLd } from "@/components/seo/json-ld";
 import { articles, getArticle } from "@/lib/data/insights";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { articleSchema } from "@/lib/seo/schema";
 
 export function generateStaticParams() {
   return articles.map((article) => ({ slug: article.slug }));
@@ -17,10 +20,12 @@ export async function generateMetadata({
   const article = getArticle(slug);
   if (!article) return {};
 
-  return {
+  return buildPageMetadata({
     title: article.title,
     description: article.excerpt,
-  };
+    path: `/insights/${article.slug}`,
+    type: "article",
+  });
 }
 
 export default async function ArticlePage({
@@ -37,6 +42,14 @@ export default async function ArticlePage({
 
   return (
     <>
+      <JsonLd
+        data={articleSchema({
+          title: article.title,
+          description: article.excerpt,
+          path: `/insights/${article.slug}`,
+          datePublished: article.date,
+        })}
+      />
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },

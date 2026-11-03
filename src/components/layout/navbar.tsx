@@ -14,7 +14,7 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-8">
             {primaryNav.map((link) => (
               <li key={link.href}>
