@@ -14,12 +14,9 @@ export default function CookiePolicyPage() {
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Cookie Policy" }]} />
       <article className="container-page max-w-2xl py-16 sm:py-20">
-        <div role="note" className="rounded-xl border border-warning/30 bg-warning-soft p-4 text-sm text-fg">
-          <strong>Draft — pending legal review.</strong> This policy matches the cookies the site sets today.
-        </div>
 
         <h1 className="mt-8 font-display text-3xl font-semibold tracking-tight text-fg">Cookie Policy</h1>
-        <p className="mt-2 text-sm text-fg-muted">Draft — last updated November 2026.</p>
+        <p className="mt-2 text-sm text-fg-muted">Last updated November 2026.</p>
 
         <div className="mt-8 space-y-8 text-base leading-relaxed text-fg-muted">
           <section>

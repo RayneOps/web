@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Logo } from "@/components/marketing/logo";
 import { footerNav } from "@/lib/data/nav";
 
@@ -37,6 +38,20 @@ export function Footer() {
             </div>
           ))}
         </div>
+
+        <section aria-labelledby="footer-newsletter-heading" className="mt-12 grid gap-8 border-t border-border pt-10 md:grid-cols-2 md:items-start">
+          <div>
+            <h3 id="footer-newsletter-heading" className="text-sm font-semibold text-fg">
+              Get RayneOps Insights
+            </h3>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-fg-muted">
+              Updates on AI, automation, go-to-market systems, software and engineering.
+            </p>
+          </div>
+          <div className="max-w-md">
+            <NewsletterForm compact />
+          </div>
+        </section>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-border pt-8 text-sm text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; 2026 RayneOps. All rights reserved.</p>

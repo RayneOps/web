@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { readNewsletterConfig, subscribeToNewsletter } from "@/lib/newsletter/brevo-contacts";
+import { newsletterConfigProblems, readNewsletterConfig, subscribeToNewsletter } from "@/lib/newsletter/brevo-contacts";
 import { badRequest, clientIp, parseJson, readBodyText, tooManyRequests } from "@/lib/http/api";
 import { isRateLimited } from "@/lib/rate-limit";
 import { newsletterSchema } from "@/lib/validations/corporate";
@@ -25,15 +25,14 @@ export async function POST(request: Request) {
 
   const config = readNewsletterConfig();
   if (!config) {
+    // Logs the names of missing settings only. Values are never logged.
+    console.error(`[newsletter] Not configured. Missing or invalid: ${newsletterConfigProblems().join(", ")}`);
     return NextResponse.json({ ok: false, code: "service_unavailable", message: UNAVAILABLE }, { status: 503 });
   }
 
   const result = await subscribeToNewsletter(input.data.email, config, new Date());
 
   if (result.kind === "error") {
-    if (result.reason === "not-configured") {
-      return NextResponse.json({ ok: false, code: "service_unavailable", message: UNAVAILABLE }, { status: 503 });
-    }
     return NextResponse.json(
       { ok: false, code: "delivery_failed", message: "We could not save your subscription. Please try again later." },
       { status: 502 },

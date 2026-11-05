@@ -22,22 +22,32 @@ export type SubscribeResult =
   | { kind: "suppressed" } // previously unsubscribed; never re-added automatically
   | { kind: "error"; reason: "not-configured" | "provider-error" | "network-error" };
 
+// Names of the required settings that are missing or invalid. Names only, never values.
+export function newsletterConfigProblems(
+  env: Record<string, string | undefined> = process.env,
+): string[] {
+  const problems: string[] = [];
+  if (!env.BREVO_API_KEY?.trim()) problems.push("BREVO_API_KEY");
+  const listId = Number(env.BREVO_NEWSLETTER_LIST_ID);
+  if (!Number.isInteger(listId) || listId <= 0) problems.push("BREVO_NEWSLETTER_LIST_ID");
+  if (env.NEWSLETTER_DOUBLE_OPT_IN !== "false") {
+    const templateId = Number(env.BREVO_DOUBLE_OPTIN_TEMPLATE_ID);
+    if (!Number.isInteger(templateId) || templateId <= 0) problems.push("BREVO_DOUBLE_OPTIN_TEMPLATE_ID");
+  }
+  return problems;
+}
+
 export function readNewsletterConfig(
   env: Record<string, string | undefined> = process.env,
 ): NewsletterConfig | null {
-  const apiKey = env.BREVO_API_KEY?.trim();
-  const listId = Number(env.BREVO_NEWSLETTER_LIST_ID);
-  if (!apiKey || !Number.isInteger(listId) || listId <= 0) return null;
+  if (newsletterConfigProblems(env).length > 0) return null;
 
   const doubleOptIn = env.NEWSLETTER_DOUBLE_OPT_IN !== "false";
-  const templateId = Number(env.BREVO_DOUBLE_OPTIN_TEMPLATE_ID);
-  if (doubleOptIn && (!Number.isInteger(templateId) || templateId <= 0)) return null;
-
   return {
-    apiKey,
-    listId,
+    apiKey: env.BREVO_API_KEY!.trim(),
+    listId: Number(env.BREVO_NEWSLETTER_LIST_ID),
     doubleOptIn,
-    templateId: doubleOptIn ? templateId : null,
+    templateId: doubleOptIn ? Number(env.BREVO_DOUBLE_OPTIN_TEMPLATE_ID) : null,
     redirectUrl: env.BREVO_DOUBLE_OPTIN_REDIRECT_URL?.trim() || "https://rayneops.dev/insights",
   };
 }

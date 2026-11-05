@@ -121,10 +121,32 @@ test.describe("Permanent redirects", () => {
   });
 });
 
-test.describe("Newsletter (RayneOps Weekly on Insights)", () => {
-  test("subscribing without storage shows unavailable, never success", async ({ page }) => {
+test.describe("Newsletter (footer and Insights share one Brevo backend)", () => {
+  const footerForm = (page: import("@playwright/test").Page) =>
+    page.locator("footer").getByRole("form", { name: "Subscribe to RayneOps Weekly" });
+  const insightsForm = (page: import("@playwright/test").Page) =>
+    page.locator("#newsletter").getByRole("form", { name: "Subscribe to RayneOps Weekly" });
+
+  test("footer shows the newsletter heading, description, and a privacy link on every page", async ({ page }) => {
+    await page.goto("/contact");
+    const footer = page.locator("footer");
+    await expect(footer.getByRole("heading", { name: "Get RayneOps Insights" })).toBeVisible();
+    await expect(footer.getByText("Updates on AI, automation, go-to-market systems, software and engineering.")).toBeVisible();
+    await expect(footerForm(page).getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
+  });
+
+  test("the footer and Insights forms have distinct, labelled fields", async ({ page }) => {
+    await page.goto("/insights");
+    const ids = await page.locator('input[type="email"]').evaluateAll((els) => els.map((el) => el.id));
+    expect(ids.length).toBe(3); // footer newsletter, Insights newsletter, unsubscribe
+    expect(new Set(ids).size).toBe(3);
+    await expect(footerForm(page).getByLabel("Email address")).toBeVisible();
+    await expect(insightsForm(page).getByLabel("Email address")).toBeVisible();
+  });
+
+  test("unconfigured Brevo shows unavailable, never success", async ({ page }) => {
     await page.goto("/insights#newsletter");
-    const form = page.getByRole("form", { name: "Subscribe to RayneOps Weekly" });
+    const form = insightsForm(page);
     await form.getByLabel("Email address").fill("reader@example.com");
     await form.getByLabel(/I agree to receive RayneOps Weekly/).check();
     await form.getByRole("button", { name: "Subscribe" }).click();
@@ -133,12 +155,49 @@ test.describe("Newsletter (RayneOps Weekly on Insights)", () => {
     await expect(page.getByText(/Check your inbox/)).toHaveCount(0);
   });
 
-  test("subscribing requires the newsletter consent box", async ({ page }) => {
-    await page.goto("/insights#newsletter");
-    const form = page.getByRole("form", { name: "Subscribe to RayneOps Weekly" });
+  test("subscribing requires the consent box (footer form)", async ({ page }) => {
+    await page.goto("/");
+    const form = footerForm(page);
     await form.getByLabel("Email address").fill("reader@example.com");
     await form.getByRole("button", { name: "Subscribe" }).click();
-    await expect(page.locator('p[role="alert"]')).toContainText("Please tick the consent box");
+    await expect(page.locator('footer p[role="alert"]')).toContainText("Please tick the consent box");
+  });
+
+  test("success shows the confirmation prompt only when Brevo accepts (API mocked)", async ({ page }) => {
+    await page.route("**/api/newsletter/subscribe", (route) =>
+      route.fulfill({ status: 202, json: { ok: true, saved: false, message: "Check your inbox and confirm your subscription to finish signing up." } }),
+    );
+    await page.goto("/");
+    const form = footerForm(page);
+    await form.getByLabel("Email address").fill("reader@example.com");
+    await form.getByLabel(/I agree to receive RayneOps Weekly/).check();
+    await form.getByRole("button", { name: "Subscribe" }).click();
+    await expect(page.locator("footer").getByRole("status")).toContainText("Check your inbox");
+  });
+
+  test("a duplicate or suppressed address gets the neutral reply (API mocked)", async ({ page }) => {
+    await page.route("**/api/newsletter/subscribe", (route) =>
+      route.fulfill({ status: 200, json: { ok: true, saved: false, message: "If this address can receive RayneOps Weekly, a confirmation email is on its way." } }),
+    );
+    await page.goto("/insights#newsletter");
+    const form = insightsForm(page);
+    await form.getByLabel("Email address").fill("reader@example.com");
+    await form.getByLabel(/I agree to receive RayneOps Weekly/).check();
+    await form.getByRole("button", { name: "Subscribe" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "If this address can receive" })).toBeVisible();
+  });
+
+  test("a provider failure shows an error, not success (API mocked)", async ({ page }) => {
+    await page.route("**/api/newsletter/subscribe", (route) =>
+      route.fulfill({ status: 502, json: { ok: false, code: "delivery_failed", message: "We could not save your subscription. Please try again later." } }),
+    );
+    await page.goto("/");
+    const form = footerForm(page);
+    await form.getByLabel("Email address").fill("reader@example.com");
+    await form.getByLabel(/I agree to receive RayneOps Weekly/).check();
+    await form.getByRole("button", { name: "Subscribe" }).click();
+    await expect(page.locator("footer p[role=\"alert\"]")).toContainText("We could not save your subscription");
+    await expect(page.locator("footer").getByRole("status")).toHaveCount(0);
   });
 });
 
@@ -234,9 +293,10 @@ test.describe("Project enquiries", () => {
 test.describe("Privacy requests", () => {
   test("reports unavailable when storage is not configured", async ({ page }) => {
     await page.goto("/privacy/requests");
-    await page.getByLabel("Email address").fill("reader@example.com");
-    await page.getByLabel("Request type").selectOption("access");
-    await page.getByRole("button", { name: "Submit request" }).click();
+    const main = page.locator("#main-content");
+    await main.getByLabel("Email address").fill("reader@example.com");
+    await main.getByLabel("Request type").selectOption("access");
+    await main.getByRole("button", { name: "Submit request" }).click();
     await expect(page.locator('p[role="alert"]')).toContainText("temporarily unavailable");
   });
 });

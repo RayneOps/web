@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics/track";
@@ -8,8 +8,9 @@ import { postJson } from "@/lib/http/client";
 
 import { FormStatus, fieldClass, type FormState } from "./form-status";
 
-// Newsletter consent is a separate checkbox from the RayneChat application terms.
+// Shared by the footer and the Insights page. Both call /api/newsletter/subscribe, so the Brevo backend is the same.
 export function NewsletterForm({ compact = false }: { compact?: boolean }) {
+  const uid = useId();
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
@@ -29,7 +30,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
       return;
     }
     if (!result.ok) {
-      setState({ kind: "error", message: result.data.message ?? "Please check your email address and try again." });
+      setState({ kind: "error", message: result.data.message ?? "We could not complete your subscription. Please try again." });
       return;
     }
     trackEvent({ event: "newsletter_subscribe" });
@@ -38,35 +39,43 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
     setState({ kind: "success", message: result.data.message ?? "Thanks for subscribing." });
   }
 
+  const emailId = `${uid}-email`;
+  const consentId = `${uid}-consent`;
+  const websiteId = `${uid}-website`;
+
   return (
     <form onSubmit={onSubmit} noValidate className={compact ? "space-y-4" : "space-y-5"} aria-label="Subscribe to RayneOps Weekly">
       <div aria-hidden="true" className="hidden">
-        <label htmlFor="nl-website">Website</label>
-        <input id="nl-website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        <label htmlFor={websiteId}>Website</label>
+        <input id={websiteId} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>
       <div>
-        <label htmlFor="nl-email" className="text-sm font-medium text-fg">
+        <label htmlFor={emailId} className="text-sm font-medium text-fg">
           Email address
         </label>
         <input
-          id="nl-email"
+          id={emailId}
           type="email"
           autoComplete="email"
           required
+          aria-describedby={`${emailId}-hint`}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className={`mt-2 ${fieldClass}`}
         />
+        <p id={`${emailId}-hint`} className="sr-only">
+          Enter the email address you want to receive RayneOps Weekly at.
+        </p>
       </div>
       <div className="flex items-start gap-3">
         <input
-          id="nl-consent"
+          id={consentId}
           type="checkbox"
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
           className="mt-1 h-4 w-4 accent-accent"
         />
-        <label htmlFor="nl-consent" className="text-sm text-fg-muted">
+        <label htmlFor={consentId} className="text-sm text-fg-muted">
           I agree to receive RayneOps Weekly by email. I can unsubscribe at any time. See the{" "}
           <a href="/privacy" className="text-accent underline underline-offset-2">
             Privacy Policy

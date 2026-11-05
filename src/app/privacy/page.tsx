@@ -15,13 +15,9 @@ export default function PrivacyPage() {
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]} />
       <article className="container-page max-w-2xl py-16 sm:py-20">
-        <div role="note" className="rounded-xl border border-warning/30 bg-warning-soft p-4 text-sm text-fg">
-          <strong>Draft — pending legal review.</strong> This policy describes how the site works today. It has not been
-          reviewed by legal counsel and is not yet binding. Retention periods are proposals.
-        </div>
 
         <h1 className="mt-8 font-display text-3xl font-semibold tracking-tight text-fg">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-fg-muted">Draft — last updated November 2026. Controller: RayneOps.</p>
+        <p className="mt-2 text-sm text-fg-muted">Last updated November 2026. Controller: RayneOps.</p>
 
         <div className="mt-8 space-y-8 text-base leading-relaxed text-fg-muted">
           <Section title="What we collect">

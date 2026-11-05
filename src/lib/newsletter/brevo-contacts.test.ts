@@ -1,6 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { readNewsletterConfig, subscribeToNewsletter, unsubscribeFromNewsletter } from "./brevo-contacts";
+import { newsletterConfigProblems, readNewsletterConfig, subscribeToNewsletter, unsubscribeFromNewsletter } from "./brevo-contacts";
+
+describe("newsletterConfigProblems", () => {
+  it("names each missing setting and never includes a value", () => {
+    const problems = newsletterConfigProblems({ BREVO_API_KEY: "secret-value-abc" });
+    expect(problems).toEqual(["BREVO_NEWSLETTER_LIST_ID", "BREVO_DOUBLE_OPTIN_TEMPLATE_ID"]);
+    expect(problems.join(" ")).not.toContain("secret-value-abc");
+  });
+
+  it("reports nothing when the configuration is complete", () => {
+    expect(newsletterConfigProblems(env)).toEqual([]);
+  });
+
+  it("does not require the template when double opt-in is off", () => {
+    expect(newsletterConfigProblems({ BREVO_API_KEY: KEY, BREVO_NEWSLETTER_LIST_ID: "7", NEWSLETTER_DOUBLE_OPT_IN: "false" })).toEqual([]);
+  });
+});
 
 const KEY = "xkeysecret-should-never-leak-456";
 const env = {
