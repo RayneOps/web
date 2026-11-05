@@ -1,38 +1,23 @@
-import {
-  ArrowRight,
-  Bot,
-  Compass,
-  Hammer,
-  Plane,
-  Rocket,
-  ShoppingBag,
-  Sparkles,
-  MessageSquare,
-  Briefcase,
-} from "lucide-react";
+import { ArrowRight, Compass, Hammer, Plane } from "lucide-react";
 import Link from "next/link";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { Product } from "@/lib/data/products";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<Product["icon"], typeof Rocket> = {
-  venturepilot: Rocket,
+const ICONS: Record<Product["icon"], typeof Compass> = {
   openorbit: Compass,
   forgemind: Hammer,
-  orvia: Sparkles,
-  operyn: Briefcase,
-  raynechat: MessageSquare,
   aeryn: Plane,
-  store: ShoppingBag,
 };
 
 export function ProductCard({ product, className }: { product: Product; className?: string }) {
-  const Icon = ICONS[product.icon] ?? Bot;
+  const Icon = ICONS[product.icon];
+  const href = product.slug === "aeryn-systems" ? "/aeryn" : product.slug === "forgemind" ? "/aeryn/forgemind" : `/products/${product.slug}`;
 
   return (
     <Link
-      href={`/products/${product.slug}`}
+      href={href}
       className={cn(
         "group flex flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-accent/40 hover:shadow-md",
         className,

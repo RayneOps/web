@@ -1,129 +1,79 @@
-# Pre-launch audit: RayneOps corporate website V2
+# Pre-launch audit (closeout)
 
-Audit date: 2026-11-03. Scope: `RayneOps-Web` and the sibling `Landing-Pages/` placeholders. Sibling product repositories and `usman/` were not modified.
-
-No commits, pushes, or deployments were made. Production configuration was not changed.
+Scope: the uncommitted working tree of `RayneOps-Web`. No commits, pushes, deployments, DNS changes, live emails, or production data changes were made.
 
 ## Readiness
 
-**Not ready to launch publicly.** Every automated check passes, and the code paths are complete. Launch depends on credentials that have not been provided, on live tests of external services, and on legal review.
+**Not ready for public launch.** Automated checks pass. Launch needs the Vercel environment configured, Brevo set up and tested live, legal review, a decision on migrating the legacy subscriber data, and an authorized commit and deploy.
 
-## Verification results (final tree)
+## Results (this pass)
 
-| Check | Command | Result |
-|---|---|---|
-| Typecheck | `npx tsc --noEmit` | Pass |
-| Lint | `npx eslint` | Pass, 0 errors, 0 warnings |
-| Unit tests | `npm test` | 93 of 93 pass (16 files) |
-| Production build | `npm run build` | Pass, 69 static and server routes |
-| End-to-end | `npm run test:e2e` | 40 pass. Includes 19 new corporate tests. Runs against a production build on port 3100 |
-| Visual and accessibility audit | `npm run audit:visual` | 45 of 45 captures at 375, 768, and 1440 px. 0 horizontal-overflow findings. 0 WCAG 2A/AA axe violations at any viewport |
-| Unknown-route status | `curl` against a production server | Unknown product, solution, and insight slugs return HTTP 404. Known slugs return 200 |
-| Unconfigured services | `curl` against a production server | Application, newsletter, privacy, activation, and cron endpoints return 503. Admin login reports "not configured" |
+| Check | Result |
+|---|---|
+| Typecheck | Pass |
+| Lint | Pass, 0 errors, 0 warnings |
+| Unit tests | 80 of 80 pass (15 files) |
+| Production build | Pass, 45 routes |
+| E2E (production build) | 83 of 83 pass |
+| Visual, accessibility and interaction audit | 47 of 47 pass; no overflow; no axe WCAG 2A/AA violations at 375, 768, or 1440 px |
+| Running-server routes | Active routes 200. Retired paths 410, including the removed RayneChat API paths. `/admin`, `/admin/login`, and `/api/newsletter/confirm` return 404. Redirects 308 in one hop |
+| Internal-link crawl | 27 pages; no broken links; no links to retired routes |
+| SEO and metadata (22 sitemap URLs) | Status 200; one `<h1>`; titles and descriptions present; Open Graph image present; valid JSON-LD. Two homepage entries are flagged by my checker only: it compares the root with a trailing slash, while the site emits the root without one, as the sitemap does |
+| npm audit, production dependencies | 0 vulnerabilities. Development-dependency advisories remain. `npm audit fix --force` was **not** run because it includes breaking changes |
 
-Screenshots are in `prelaunch-audit/screenshots/` (45 files: 15 pages at 3 widths).
+## Lighthouse (lab, mobile throttling, local production server)
 
-## What changed in this pass
+| Page | Runs | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|---|
+| Homepage | 6 | 76, 78, 84, 87, 87, 89. **Median 85.5** | 100 | 96 | 100 |
+| Solutions | 2 | 91, 93 | 100 | 96 | 100 |
 
-### Design system
-- Palette rebuilt around the approved colours: Obsidian, Glacier White, Electric Cobalt, Intelligence Teal, Slate. Light is the default theme. Dark sections use a `theme-obsidian` scope.
-- Semantic tokens kept, so existing components work. Added radius, elevation, glass, and motion tokens.
-- Brand specification written in `BRAND_GUIDELINES.md`.
+Before this pass the homepage scored 67 to 75 across runs. Lab variance is large: the homepage ranged from 76 to 89 on identical code. These are lab results only. No field Core Web Vitals data exists.
 
-### Portfolio
-- Software: VenturePilot, OpenOrbit, ForgeMind, RayneChat, Orvia, Operyn.
-- Engineering and commerce: Aeryn Systems (provisional, name set by `NEXT_PUBLIC_AERYN_NAME`), RayneOps Store (coming soon).
-- Shared venture template: status, problem, vision, capabilities (labelled planned or available), intended users, related technologies, and a Visit Website control that stays disabled as "Coming Soon" until a verified https URL is configured.
-- Technologies are listed only where the sibling READMEs name them. Planned ventures list none.
+Performance changes, each checked by measurement:
 
-### RayneChat early access
-- Landing page with the timeline in West Africa Time. The open or closed state is computed from the current date.
-- Application form with a separate consent for the terms and an optional marketing consent. Stored in Supabase only when the write succeeds.
-- Applicant manage page: withdraw, feedback, optional testimonial (publication permission separate), continuation survey.
-- Admin: status transitions, cohort creation and authorization, invitation scheduling.
-- Invitations: single-use, hashed, scheduled, sent only when `RAYNECHAT_INVITATIONS_ENABLED=true` and the cohort is authorized. Redemption is atomic.
-- Trial activation: signed endpoint for the RayneChat backend. Records a 15-day expiry. Idempotent. The website never grants access.
+1. `partialPrefetching` disabled in `next.config.ts`. This was the largest improvement: blocking time fell from about 1.3 s to about 0.6 s. Navigation still works; it prefetches less ahead of time.
+2. The sticky header no longer uses backdrop blur. Its background colour is unchanged.
+3. The cookie banner loads after hydration, so its code is off the critical path.
 
-### Newsletter and Developer Hub
-- RayneOps Weekly with double opt-in (on by default), duplicate-safe responses, unsubscribe, and topic preferences. Tokens hashed.
-- Developer Hub directory: seven open-source tools, each with a GitHub link checked on 2026-11-03, licence checked via the GitHub API, and a last-verified date. Open WebUI was excluded because its licence is not machine-readable.
-- Roadmap items are marked not available.
+The homepage median is above the target of 85, but not by much, and single runs can fall below it. Further gains would need changes to React or the Next.js runtime, which were out of scope.
 
-### Privacy and consent
-- Cookie banner with necessary-only and accept-analytics choices. Analytics hook dispatches events only after consent. No third-party analytics script is loaded.
-- Privacy Policy, Cookie Policy, and Terms rewritten to describe implemented behaviour. All three are marked draft pending legal review. Retention periods are labelled as proposals.
-- Privacy request form with request types.
+## Changes in this pass
 
-### SEO
-- Absolute canonical URL on every indexable page.
-- Structured data limited to accurate types: Organization, WebSite, BreadcrumbList, Service, Article, WebPage. No product is marked as a SoftwareApplication.
-- Sitemap and robots generated from content data. Admin, token, API, and form-only paths are excluded or disallowed.
-- Search Console verification through an environment variable.
+- **Supabase removed** from the corporate site, and its client package uninstalled. The migration file stays in `supabase/` as the schema reference for the preserved data.
+- **Newsletter moved to Brevo Contacts**: consent attributes, double opt-in, duplicate handling, and suppression. Unsubscribe is a form on `/insights` that blacklists the address in Brevo. Campaign sending is not enabled.
+- **Admin dashboard removed**, with its authentication, session code, and API. `/admin` returns 404.
+- **Privacy requests** are sent by email to the HQ inbox. Nothing is stored.
+- **Enquiries and privacy requests** go to `ENQUIRY_RECIPIENT`, defaulting to rayneops.hq@gmail.com. No enquiry submitter is added to any list.
+- **Motion dependency removed**. Nothing imported it.
+- **Dead configuration removed**, including the RayneChat timeline and the cron and integration secrets.
+- **Obsolete documents** (EARLY_ACCESS, COMMAND_INTEGRATION, DEVELOPER_HUB) moved to `docs/archive/`, not deleted.
+- **Legal pages**: only the service-providers paragraph of the privacy policy changed, to describe Brevo and the preserved legacy records. The rest is unchanged.
+- **Tests**: the Brevo Contacts module has 12 tests with a mocked provider, and the Brevo transport has 10.
 
-### Security
-- Supabase tables have row-level security enabled and no public policies. Service-role key is server-only.
-- Admin: constant-time passphrase check, signed httpOnly session (8 hours), session re-checked on every server action, rate-limited sign-in.
-- Integration: HMAC-SHA256 over timestamp and body, ±300-second window.
-- Cron: bearer secret, constant-time comparison.
-- Rate limiting is scoped per form. Upstash is used when configured.
+## Security notes
 
-## Issues found during this pass and fixed
+- A Brevo API key was written into `.env.example` during this session. It has been removed from the file, but **it must be treated as exposed. Revoke it in Brevo and issue a new key in Vercel.** It was not used, copied, or logged.
+- No secret is read by client code. Only `NEXT_PUBLIC_SITE_URL` and the Aeryn name are public variables.
+- The Brevo API key is sent only in the request header and never appears in a response.
 
-1. **Soft 404 on unknown detail slugs (from the previous audit).** Under Cache Components the shell streams with HTTP 200 before `notFound()` runs. Fixed with `src/proxy.ts`, which rewrites unknown slugs to an unmatched path. Verified: 404 for unknown slugs, 200 for known ones.
-2. **Founder placeholder on `/company`.** Removed. There is no approved bio or portrait, and the brief asks for RayneOps to be presented as an independent company.
-3. **Canonical URLs missing on every page.** Added through `buildPageMetadata`.
-4. **Tablet horizontal overflow (5 px on every page).** The navigation grew to six links and no longer fit at the `md` breakpoint. Moved the desktop/mobile switch to `lg`. Re-audited: no overflow at any width.
-5. **Build failure: `connection()` and `searchParams` outside `<Suspense>`.** Ten dynamic pages wrapped so their static shell can prerender.
-6. **Lint: `setState` in an effect in the cookie banner.** Replaced with `useSyncExternalStore`.
-7. **Contrast (carried over from the earlier audit).** Dark-theme subtle text lightened; axe now reports zero violations.
-8. **Earlier fixes retained:** the contact-form silent failure on default optional selects, the email template blank-field display, and the Upstash-backed rate limiter with its fallback.
+## Remaining blockers
 
-## Test coverage added in this pass
+1. **Revoke the exposed Brevo key** and set the new key in Vercel.
+2. Set `NEXT_PUBLIC_SITE_URL=https://rayneops.dev` for Production, and confirm there is no `[site-url]` warning in the build log.
+3. Brevo account setup: the RayneOps Weekly list, the attributes `SOURCE`, `CONSENT_AT`, and `CONSENT_VERSION`, the double opt-in template, and a verified sender. Then one live enquiry, and one live subscription with unsubscribe.
+4. **Migrate the legacy suppression data before promoting the newsletter.** Addresses that unsubscribed under the old system are not yet in Brevo's suppression list and could be re-added.
+5. Legal review of the privacy, cookie, and terms pages.
+6. Trademark check for "RayneOps" and "Aeryn Systems".
+7. Homepage performance median is 85.5 in lab tests, with wide variance. Decide whether that is acceptable.
+8. Search Console verification has not been performed.
+9. Development-dependency advisories remain (see npm audit above).
 
-- Unit: state machines, single-use invitations, activation idempotency, 15-day expiry, newsletter double opt-in and duplicate handling, HMAC signing and skew, admin session tampering, RayneChat timeline boundaries (WAT), form schemas, metadata, JSON-LD escaping and breadcrumbs, catalog integrity, venture website URL validation, developer directory rules.
-- End-to-end: cookie consent persistence, venture pages (Visit Website disabled, Provisional, Coming Soon, Early Access), RayneChat landing and unavailable states, invitation validation, newsletter unavailable and consent-required states, Developer Hub filter and safe external links, privacy request unavailable state, admin redirect and sign-in configuration message, canonical and breadcrumb schema, unknown-route 404s, sitemap and robots content.
+## Decisions requiring owner approval
 
-## Not verified (external services)
-
-- **Supabase:** not exercised against a live project. All tests use the in-memory double. The migration has not been applied to any database.
-- **Brevo:** not exercised against a live account. No confirmation, receipt, decision, or invitation email has been sent.
-- **Upstash:** not exercised against a live database. Mocked client tests only.
-- **Scheduled dispatch:** the endpoint works in tests, but no scheduler is configured.
-- **Proxy 404 rewrite:** verified on a local production server. The hosting platform must honour it. Verify after deployment.
-
-## Known gaps and decisions for you
-
-1. **No newsletter issues can be sent yet.** Subscriptions are stored and confirmed, but no sending pipeline exists. The Developer Hub says it will send only when there is something worth reading. Sending belongs to RayneOps Command.
-2. **Admin is a single passphrase.** Adequate for one operator. Replace with Command SSO when it exists.
-3. **Trial reminders are not built.** Expiry is recorded, but no reminder email is sent before a trial ends.
-4. **Legal documents are drafts.** Privacy, Cookie Policy, and Terms need counsel. Retention periods are proposals.
-5. **Product copy needs owner review.** Capability lists for Orvia and Operyn are planned areas with no sibling repository to check against. RayneChat's capabilities are described generally. Aeryn's name is a working name.
-6. **Brand assets.** Logo variants are the existing SVGs. No new raster favicons or social images beyond the generated Open Graph images. Trademark availability for "RayneOps" and product names is not checked.
-7. **Lighthouse and Core Web Vitals** were not measured.
-8. **Developer Hub publication dates** are verification dates, not original publication dates.
-9. **Files changed outside this session.** Several files were modified on disk during this session by a process other than these edits, including the admin actions, the newsletter manage route, the early-access service, the memory store, the migration, and the metadata helper. The final checks above ran against those current versions. Review them before committing.
-
-## Environment notes
-
-- A process unrelated to this project is listening on port 3000 (an app titled "NCC SOC"). It was left running. The E2E server uses port 3100 and never reuses an existing server.
-
-## Remaining blockers before launch
-
-1. Supabase project URL and service-role key, and the migration applied.
-2. Brevo API key, verified sender, and a live test of each email path.
-3. Upstash REST URL and token, and a live rate-limit test.
-4. `NEXT_PUBLIC_SITE_URL` set to the production origin.
-5. Counsel review of the Privacy Policy, Cookie Policy, and Terms.
-6. Trademark check for "RayneOps" and product names.
-7. Owner approval of product and venture copy, especially Aeryn's working name and the Orvia and Operyn capability lists.
-8. Decision on `RAYNECHAT_INVITATIONS_ENABLED` and an authorized first cohort. Keep invitations off until the RayneChat product is ready.
-
-## Information needed from you
-
-- Supabase project URL and service-role key (server-only).
-- Brevo API key, sender address, and an inbox for test sends.
-- Upstash REST URL and token.
-- Production domain.
-- Admin passphrase (16+ characters) and session secret (32+ characters), generated and stored by you.
-- Confirmation of the Aeryn working name and RayneOps Store launch copy.
-- Authorization for any commit, push, or deployment.
+- Committing the working tree.
+- Deploying to Vercel, and confirming the hosting platform runs Next.js proxy rules.
+- Each live test: one enquiry to rayneops.hq@gmail.com, one newsletter confirmation, one unsubscribe.
+- Migrating the legacy subscriber and suppression data into Brevo.
+- Accepting the homepage Lighthouse median of 85.5 as sufficient.
+- Whether to run the breaking npm audit fixes.

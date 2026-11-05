@@ -157,7 +157,7 @@ export default async function ServicePage({
       <CtaSection
         title={`Ready to talk about ${service.name.toLowerCase()}?`}
         description="Schedule a consultation and we'll follow up with next steps for scoping your project."
-        primaryCta={{ label: "Request a Consultation", href: "/contact" }}
+        primaryCta={{ label: "Discuss a Project", href: "/contact#project-enquiry" }}
       />
     </>
   );

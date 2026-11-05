@@ -8,7 +8,7 @@ import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-bg">
       <div className="container-page flex h-16 items-center justify-between">
         <Link href="/" aria-label="RayneOps home">
           <Logo />

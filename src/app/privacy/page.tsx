@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
-  description: "How RayneOps collects, uses, stores, and deletes information from this website and its early-access and newsletter programs.",
+  description: "How RayneOps collects, uses, stores, and deletes information from this website, project enquiries, and the newsletter.",
   path: "/privacy",
 });
 
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           <Section title="What we collect">
             <ul className="list-disc space-y-2 pl-5">
               <li><strong className="text-fg">Contact form:</strong> name, email, organization, inquiry type, service interest, project description, budget range, and consent.</li>
-              <li><strong className="text-fg">RayneChat early access:</strong> name, email, organization, role, intended use, experience level, consent to the early-access terms, and an optional separate marketing consent. If you apply, we also record feedback, a testimonial, or a continuation answer only when you submit them.</li>
+              <li><strong className="text-fg">Earlier RayneChat early-access records (programme discontinued):</strong> name, email, organization, role, intended use, experience level, consent to the early-access terms, and an optional separate marketing consent. If you apply, we also record feedback, a testimonial, or a continuation answer only when you submit them.</li>
               <li><strong className="text-fg">RayneOps Weekly:</strong> email address, topic preferences, and consent with the time it was given. Subscriptions are confirmed by email before they become active.</li>
               <li><strong className="text-fg">Privacy requests:</strong> the email address and request details you send us.</li>
               <li><strong className="text-fg">Cookies:</strong> see the Cookie Policy. Analytics are off unless you accept them.</li>
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
 
           <Section title="How we use it">
             <p>
-              We use this information to respond to your inquiry, review early-access applications, run approved early-access
+              We use this information to respond to your inquiry, review applications held from the discontinued early-access programme, run approved early-access
               cohorts, send the newsletter you asked for, and handle privacy requests. We do not sell personal information, and
               we do not use it for advertising.
             </p>
@@ -44,8 +44,9 @@ export default function PrivacyPage() {
 
           <Section title="Service providers">
             <p>
-              We use Supabase to store application and subscription records, and Brevo to send transactional email. Both act
-              on our instructions. Hosting is provided by the platform that serves this website.
+              We use Brevo to send enquiry and privacy-request email and to hold newsletter subscriptions as contacts. Brevo
+              acts on our instructions. Hosting is provided by the platform that serves this website. Subscription and
+              early-access records collected before this change are held in a separate database until they are migrated.
             </p>
           </Section>
 
@@ -64,7 +65,7 @@ export default function PrivacyPage() {
 
           <Section title="Your choices and deletion">
             <p>
-              You can withdraw an early-access application or unsubscribe from the newsletter using the links we send you. You can
+              You can unsubscribe from the newsletter using the links we send you. You can
               also ask for access to, or deletion of, your data on the{" "}
               <a href="/privacy/requests" className="text-accent underline underline-offset-2">privacy requests page</a>. We
               will respond within the period required by applicable law.

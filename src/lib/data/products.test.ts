@@ -1,28 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { getProduct, getRelatedProducts, products } from "./products";
+import { getProduct, products } from "./products";
 
 describe("product data", () => {
-  it("finds a product by slug", () => {
-    expect(getProduct("venturepilot")?.name).toBe("VenturePilot");
+  it("lists OpenOrbit as the only active independent software product", () => {
+    expect(products.map((product) => product.slug)).toEqual(["openorbit"]);
   });
 
-  it("returns undefined for an unknown slug", () => {
-    expect(getProduct("not-a-real-product")).toBeUndefined();
+  it("finds a product by slug and returns undefined for unknown slugs", () => {
+    expect(getProduct("openorbit")?.name).toBe("OpenOrbit");
+    expect(getProduct("venturepilot")).toBeUndefined();
   });
 
-  it("excludes the current product from related products", () => {
-    const related = getRelatedProducts("venturepilot");
-    expect(related.some((product) => product.slug === "venturepilot")).toBe(
-      false,
-    );
-    expect(related).toHaveLength(products.length - 1);
+  it("does not present OpenOrbit as generally available", () => {
+    for (const product of products) {
+      expect(["live", "beta"]).not.toContain(product.status);
+    }
   });
 
-  it("every product has a non-empty capabilities and intendedUsers list", () => {
+  it("gives every capability a status note, and keeps capability claims honest", () => {
     for (const product of products) {
       expect(product.capabilities.length).toBeGreaterThan(0);
-      expect(product.intendedUsers.length).toBeGreaterThan(0);
+      expect(product.statusNote.length).toBeGreaterThan(20);
     }
   });
 });

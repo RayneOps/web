@@ -1,59 +1,58 @@
-# RayneOps corporate website
+# RayneOps corporate website (V3)
 
-The public website for RayneOps: company overview, the software and engineering portfolio, RayneOps Solutions, RayneChat early access, the Developer Hub, and RayneOps Weekly.
+The public website for RayneOps, an AI systems, automation, and go-to-market engineering company. It presents the four business areas, the approved service offerings, OpenOrbit, Aeryn Systems, insights, and contact routes.
 
-Status: built and tested locally. Not deployed. External services (Supabase, Brevo, Upstash) are wired through environment variables and are unavailable until configured. Nothing in this repository claims a live integration that has not been tested.
+Status: built and verified locally against a production build. **Not deployed.** External services (Brevo, Upstash) are wired through environment variables and are unavailable until configured. Nothing here claims a live integration that has not been tested.
+
+## Business areas
+
+1. **GTM Systems & Services**: managed, AI-assisted go-to-market work (`/gtm`). The GTM platform is under development and is not available for signup.
+2. **AI Automation Services**: six offerings (`/solutions`, `/solutions/[slug]`).
+3. **Software Products**: OpenOrbit, the only active independent product (`/products/openorbit`), in development.
+4. **Aeryn Systems, by RayneOps**: an emerging autonomous aerial engineering venture (`/aeryn`). ForgeMind is its first software initiative (`/aeryn/forgemind`), in private alpha.
+
+Discontinued initiatives (VenturePilot, RayneChat, Orvia, Operyn, RayneOps Store, RayneOps Developer Hub, RayneOps Command) are not offered. Their routes return HTTP 410. See `ARCHITECTURE.md`.
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in what you need; see ENVIRONMENT.md
+cp .env.example .env.local   # optional; see ENVIRONMENT.md
 npm run dev                  # http://localhost:3000
 ```
 
-Without any environment variables the site runs, but forms that need storage or email report "temporarily unavailable" by design.
+Without environment variables the site runs. Forms that need storage or email report "temporarily unavailable" by design, and nothing is reported as sent.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server |
-| `npm run build` | Production build (type-checks) |
-| `npm run start` | Serve the production build |
+| `npm run build` | Production build (type-checks, generates 51 static and server routes) |
+| `npm run start` | Serves the production build |
 | `npm run lint` | ESLint |
-| `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | End-to-end tests (Playwright; starts a production build on port 3100) |
-| `npm run audit:visual` | Screenshots and accessibility scan of key pages at three viewports |
+| `npm test` | Unit tests (Vitest, 100 tests) |
+| `npm run test:e2e` | Builds, then runs Playwright E2E on port 3200 (84 tests) |
+| `npm run audit:visual` | Screenshots of 14 key pages at 375, 768, and 1440 px, an overflow check, an axe WCAG 2A/AA scan at every size, and keyboard, focus, and mobile-menu checks (47 tests) |
 
 ## Documentation
 
 | File | Contents |
 |---|---|
-| `ARCHITECTURE.md` | Stack, layout, key decisions |
-| `BRAND_GUIDELINES.md` | The `rayneops-brand` specification: colour, type, tokens, motion, logo |
-| `SEO_STRATEGY.md` | What is implemented for search and what is not |
-| `EARLY_ACCESS.md` | RayneChat timeline, workflow, and the activation integration contract |
-| `DEVELOPER_HUB.md` | Directory curation rules, RayneOps Weekly, roadmap |
-| `COMMAND_INTEGRATION.md` | Data ownership and future contracts for RayneOps Command |
-| `ENVIRONMENT.md` | Every environment variable and its purpose |
-| `DEPLOYMENT.md` | Build, prerequisites, post-deploy checks, known limitations |
-| `PRELAUNCH_AUDIT.md` | Audit findings, fixes, test results, and remaining blockers |
-
-Sibling placeholders for future standalone venture websites live in `../Landing-Pages/`. They are documentation only.
-
-## Ventures on the site
-
-Software: VenturePilot (private alpha), OpenOrbit (in development), ForgeMind (private alpha), RayneChat (early access), Orvia (planned), Operyn (planned).
-
-Engineering and commerce: Aeryn Systems (provisional working name, configurable), RayneOps Store (coming soon).
-
-Each venture page states its status and what is planned versus available. "Visit Website" stays disabled until a verified https URL is configured.
+| `ARCHITECTURE.md` | Stack, layout, routing and retirement, form architecture |
+| `DESIGN_SYSTEM.md` | Tokens, surfaces, components, accessibility |
+| `SEO_STRATEGY.md` | Metadata, canonicals, structured data, sitemap, redirects |
+| `CONTENT_INVENTORY.md` | Where each piece of content lives and whether it is verified |
+| `ENVIRONMENT.md` | Every environment variable |
+| `DEPLOYMENT.md` | Requirements, hosting and DNS decisions, post-deploy checks |
+| `PRELAUNCH_AUDIT.md` | Verification results, findings, blockers, owner decisions |
+| `BRAND_GUIDELINES.md` | Colour, type, logo usage |
+| `docs/archive/` | Superseded documents for the discontinued RayneChat, Command, and Developer Hub work. Kept for reference only |
 
 ## Security notes
 
 - Secrets are server-only. Only `NEXT_PUBLIC_` variables reach the browser, and none is a secret.
-- Database access uses the service-role key on the server. Row-level security is enabled on every table with no public policies.
+- The corporate site holds no database. Newsletter subscribers are managed in Brevo.
 - Tokens are random and stored as hashes.
-- Admin routes check the session on every request and on every mutation.
+- The admin dashboard has been removed; the site has no database.
 - Do not commit `.env*` files.

@@ -4,42 +4,39 @@ export interface NavLink {
 }
 
 export const primaryNav: NavLink[] = [
-  { label: "Products", href: "/products" },
   { label: "Solutions", href: "/solutions" },
-  { label: "Early Access", href: "/early-access" },
-  { label: "Developer Hub", href: "/developer-hub" },
-  { label: "Company", href: "/company" },
+  { label: "GTM", href: "/gtm" },
+  { label: "Products", href: "/products" },
+  { label: "Aeryn Systems", href: "/aeryn" },
   { label: "Insights", href: "/insights" },
+  { label: "Company", href: "/company" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const footerNav: { heading: string; links: NavLink[] }[] = [
   {
-    heading: "Products",
+    heading: "Services",
     links: [
-      { label: "VenturePilot", href: "/products/venturepilot" },
+      { label: "AI Automation", href: "/solutions" },
+      { label: "GTM Systems", href: "/gtm" },
+      { label: "Discuss a project", href: "/contact#project-enquiry" },
+    ],
+  },
+  {
+    heading: "Products & ventures",
+    links: [
       { label: "OpenOrbit", href: "/products/openorbit" },
-      { label: "ForgeMind", href: "/products/forgemind" },
-      { label: "RayneChat", href: "/early-access" },
-      { label: "Orvia", href: "/products/orvia" },
-      { label: "Operyn", href: "/products/operyn" },
+      { label: "Aeryn Systems", href: "/aeryn" },
+      { label: "ForgeMind", href: "/aeryn/forgemind" },
     ],
   },
   {
     heading: "Company",
     links: [
       { label: "About RayneOps", href: "/company" },
-      { label: "Aeryn Systems", href: "/products/aeryn-systems" },
-      { label: "RayneOps Store", href: "/products/rayneops-store" },
-      { label: "Solutions", href: "/solutions" },
       { label: "Insights", href: "/insights" },
+      { label: "RayneOps Weekly", href: "/insights#newsletter" },
       { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    heading: "Community",
-    links: [
-      { label: "Developer Hub", href: "/developer-hub" },
-      { label: "RayneOps Weekly", href: "/developer-hub#newsletter" },
     ],
   },
   {

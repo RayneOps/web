@@ -23,9 +23,8 @@ export function buildPageMetadata({
   type = "website",
 }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
-  const images = image
-    ? [{ url: absoluteUrl(image), alt: imageAlt ?? title }]
-    : undefined;
+  // Next merges openGraph shallowly, so every page sets the site image explicitly.
+  const images = [{ url: absoluteUrl(image ?? "/opengraph-image"), alt: imageAlt ?? title }];
 
   const verification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 

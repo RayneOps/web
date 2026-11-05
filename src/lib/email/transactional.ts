@@ -18,7 +18,7 @@ export interface EmailConfig {
   senderName: string;
 }
 
-export function readEmailConfig(env: NodeJS.ProcessEnv = process.env): EmailConfig | null {
+export function readEmailConfig(env: Record<string, string | undefined> = process.env): EmailConfig | null {
   const apiKey = env.BREVO_API_KEY?.trim();
   const senderEmail = env.BREVO_SENDER_EMAIL?.trim();
   if (!apiKey || !senderEmail) return null;

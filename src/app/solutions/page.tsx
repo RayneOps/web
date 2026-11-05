@@ -1,87 +1,58 @@
 import type { Metadata } from "next";
 
-import { buildPageMetadata } from "@/lib/seo/metadata";
-
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ServiceCard } from "@/components/marketing/service-card";
+import { Button } from "@/components/ui/button";
 import { CtaSection } from "@/components/ui/cta-section";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { services } from "@/lib/data/services";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Solutions",
+  title: "AI Automation Services",
   description:
-    "RayneOps Solutions helps startups, SMEs, and growing organizations put AI agents, automation, and custom software to work on real operations.",
+    "AI automation services from RayneOps: customer enquiry automation, AI agents, business integrations, document and knowledge automation, digital workplace solutions, and custom AI applications.",
   path: "/solutions",
 });
 
-const USE_CASES = [
-  {
-    title: "Reduce manual operational work",
-    description:
-      "Replace repetitive, multi-step manual processes with automation that still leaves room for human review where it matters.",
-  },
-  {
-    title: "Scale customer-facing support",
-    description:
-      "Handle a higher volume of customer and internal questions without a proportional increase in support headcount.",
-  },
-  {
-    title: "Connect systems that don't talk to each other",
-    description:
-      "Close the gaps between the tools your business already runs on, instead of maintaining the same data in multiple places.",
-  },
-  {
-    title: "Turn scattered data into decisions",
-    description:
-      "Build research and reporting pipelines that keep decision-makers working from current, structured information.",
-  },
+const DELIVERY = [
+  ["Discovery", "We learn the process, the people in it, the tools, and where time or quality is lost."],
+  ["Solution design", "We agree the scope, the approval points, the success measures, and what the first version will and will not do."],
+  ["Implementation", "We build against your real tools and data, in small increments you can see working."],
+  ["Testing", "We test on real examples before anything runs unattended, and record the known limits."],
+  ["Handover", "You receive documentation, training for the people who run it, and a clear operating guide."],
+  ["Support", "Agreed support after handover, scoped in writing. We do not promise uptime we cannot control."],
 ];
 
-const ENGAGEMENT_PROCESS = [
-  {
-    step: "Discovery call",
-    description:
-      "We learn about your current process, tools, and what success looks like for this specific engagement.",
-  },
-  {
-    step: "Scoping & proposal",
-    description:
-      "We define what we'll build, what it integrates with, and where approval or oversight steps belong in the workflow.",
-  },
-  {
-    step: "Build",
-    description:
-      "We build against your real systems, with regular check-ins so there are no surprises at delivery.",
-  },
-  {
-    step: "Handoff & support",
-    description:
-      "You get documentation and a clear picture of how to operate and maintain what we built.",
-  },
+// Illustrative only. This describes a use case we can design for, not a delivered client result.
+const REAL_ESTATE_EXAMPLE = [
+  "Enquiries from listing portals and websites are classified by property type, location, and urgency.",
+  "A draft reply is prepared from the listing details, and an agent approves it before it is sent.",
+  "Viewing requests are logged to the CRM with the context already attached.",
+  "Documents such as tenancy forms are checked for missing fields before they reach a person.",
 ];
 
 const FAQ_ITEMS = [
   {
-    question: "Do you work with early-stage companies, or only larger organizations?",
+    question: "Do you work only with real estate businesses?",
     answer:
-      "We work with startups, SMEs, and growing organizations. The right engagement size depends on the scope of the problem, not the size of your team.",
+      "Real estate and property-related businesses are a starting focus, because the enquiry and document workflows there are clear. We also design for other businesses with similar operational problems.",
   },
   {
-    question: "Can you integrate with the tools we already use?",
+    question: "Do you publish fixed prices?",
     answer:
-      "In most cases, yes. We scope integration feasibility during discovery and proposal, before any build work begins.",
+      "No. Scope and pricing depend on the process being automated. We scope each project and give a written proposal before any work begins.",
   },
   {
-    question: "What happens if the automated process needs a human decision?",
+    question: "Will the automation act without a person?",
     answer:
-      "We design explicit approval points into the workflow itself, rather than treating human review as an afterthought. Where a decision is high-stakes or hard to reverse, a person stays in the loop.",
+      "Only where you decide it should. We define approval points for consequential actions, and we test those rules before anything runs unattended.",
   },
   {
-    question: "Do you offer ongoing support after delivery?",
+    question: "What is the difference between AI automation and GTM?",
     answer:
-      "We scope support and maintenance as part of the engagement proposal, based on what the specific project needs.",
+      "AI automation builds workflows inside your operations, such as enquiries, documents, and integrations. GTM is a go-to-market service that finds and qualifies customers. They are complementary, and you can use either on its own.",
   },
 ];
 
@@ -92,20 +63,25 @@ export default function SolutionsPage() {
 
       <section className="border-b border-border">
         <div className="container-page py-16 sm:py-20">
-          <SectionHeading
-            eyebrow="RayneOps Solutions"
-            title="AI engineering and business automation for your organization"
-            description="RayneOps Solutions is our commercial services division. We help startups, SMEs, and growing organizations put agentic AI and automation to work on their own operations — with the oversight that real business processes need."
-          />
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">AI Automation Services</p>
+          <h1 className="balance-text mt-4 max-w-3xl font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
+            AI automation for the operational work your team repeats every day.
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-fg-muted">
+            RayneOps designs and builds AI workflows, agents, and integrations that take measurable work off your team,
+            keep a person in the loop where it matters, and fit the tools you already use.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-4">
+            <Button href="/contact#project-enquiry" size="lg">Discuss a Project</Button>
+            <Button href="#services" variant="secondary" size="lg">Explore Our Capabilities</Button>
+          </div>
         </div>
       </section>
 
-      <section className="border-b border-border">
+      <section id="services" className="border-b border-border scroll-mt-24">
         <div className="container-page py-16 sm:py-20">
-          <h2 className="font-display text-2xl font-semibold text-fg">
-            Our services
-          </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <SectionHeading eyebrow="Services" title="Six areas of AI automation work" />
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
               <ServiceCard key={service.slug} service={service} />
             ))}
@@ -114,45 +90,33 @@ export default function SolutionsPage() {
       </section>
 
       <section className="border-b border-border">
-        <div className="container-page py-16 sm:py-20">
-          <h2 className="font-display text-2xl font-semibold text-fg">
-            What this looks like in practice
-          </h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            {USE_CASES.map((useCase) => (
-              <div
-                key={useCase.title}
-                className="rounded-lg border border-border bg-surface p-6"
-              >
-                <h3 className="font-display text-lg font-semibold text-fg">
-                  {useCase.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-                  {useCase.description}
-                </p>
-              </div>
-            ))}
+        <div className="container-page grid gap-12 py-20 sm:py-24 lg:grid-cols-2">
+          <div>
+            <SectionHeading
+              eyebrow="Example use case"
+              title="Property enquiries, handled with a person in the loop"
+              description="Illustrative. This shows the kind of workflow we design for property businesses. It is not a description of a delivered client project."
+            />
           </div>
+          <ul className="space-y-4">
+            {REAL_ESTATE_EXAMPLE.map((item) => (
+              <li key={item} className="rounded-xl border border-dashed border-border-strong bg-surface p-5 text-sm leading-relaxed text-fg-muted">
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <section className="border-b border-border">
-        <div className="container-page py-16 sm:py-20">
-          <h2 className="font-display text-2xl font-semibold text-fg">
-            How an engagement works
-          </h2>
-          <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {ENGAGEMENT_PROCESS.map((item, index) => (
-              <li key={item.step} className="rounded-lg border border-border bg-surface p-6">
-                <span className="font-display text-sm font-semibold text-accent">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-3 font-display text-base font-semibold text-fg">
-                  {item.step}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-                  {item.description}
-                </p>
+        <div className="container-page py-20 sm:py-24">
+          <SectionHeading eyebrow="How we work" title="From first conversation to handover" />
+          <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {DELIVERY.map(([title, body], index) => (
+              <li key={title} className="rounded-2xl border border-border bg-surface p-6">
+                <span className="font-display text-sm font-semibold text-accent">{String(index + 1).padStart(2, "0")}</span>
+                <h3 className="mt-3 font-display text-lg font-semibold text-fg">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{body}</p>
               </li>
             ))}
           </ol>
@@ -160,18 +124,19 @@ export default function SolutionsPage() {
       </section>
 
       <section className="border-b border-border">
-        <div className="container-page py-16 sm:py-20">
-          <SectionHeading eyebrow="FAQ" title="Common questions" />
-          <div className="mt-8">
+        <div className="container-page py-20 sm:py-24">
+          <SectionHeading eyebrow="Questions" title="Common questions about AI automation" />
+          <div className="mt-10">
             <FaqAccordion items={FAQ_ITEMS} />
           </div>
         </div>
       </section>
 
       <CtaSection
-        title="Ready to scope your project?"
-        description="Tell us about your process and what you're trying to achieve. We'll follow up to schedule a discovery call."
-        primaryCta={{ label: "Request a Consultation", href: "/contact" }}
+        title="Tell us which process takes the most time"
+        description="A short description is enough to start. We will tell you whether automation fits, and what it would involve."
+        primaryCta={{ label: "Discuss a Project", href: "/contact#project-enquiry" }}
+        secondaryCta={{ label: "GTM Systems", href: "/gtm" }}
       />
     </>
   );

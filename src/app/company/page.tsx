@@ -1,19 +1,34 @@
 import type { Metadata } from "next";
 
-import { buildPageMetadata } from "@/lib/seo/metadata";
-
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ProductCard } from "@/components/marketing/product-card";
 import { CtaSection } from "@/components/ui/cta-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { products } from "@/lib/data/products";
+import { ventures } from "@/lib/data/ventures";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Company",
   description:
-    "RayneOps is an independent technology company building intelligent software, AI agents, and automation — organized around a portfolio of products and a client solutions division.",
+    "RayneOps is an AI technology company. We design and implement intelligent systems for businesses, develop software products, and advance autonomous engineering through Aeryn Systems.",
   path: "/company",
 });
+
+const PRINCIPLES = [
+  {
+    title: "Precision over spectacle",
+    body: "We would rather deliver a system that does a defined job reliably than a demonstration that impresses once.",
+  },
+  {
+    title: "Oversight by design",
+    body: "Autonomy and human approval are not opposites. Approval points are designed into every automated process from the start.",
+  },
+  {
+    title: "Honest about status",
+    body: "Every product and venture shows its real development status. We would rather say \"in development\" than overstate what is ready.",
+  },
+];
 
 export default function CompanyPage() {
   return (
@@ -22,10 +37,10 @@ export default function CompanyPage() {
 
       <section className="border-b border-border">
         <div className="container-page py-16 sm:py-20">
-          <SectionHeading
+          <SectionHeading level={1}
             eyebrow="Company"
-            title="An independent technology company, built around a product ecosystem"
-            description="RayneOps is an emerging technology company that develops intelligent software products, autonomous AI agents, engineering tools, and workflow automation solutions for individuals, founders, engineers, and organizations. We operate through a portfolio of proprietary products and a client-facing technology solutions division."
+            title="An AI technology company, focused on practical intelligent systems"
+            description="RayneOps designs and implements AI automation and go-to-market systems for businesses. We develop our own software, and we advance autonomous engineering through Aeryn Systems, a venture created by RayneOps. We are an early-stage company, and we describe our work as it stands."
           />
         </div>
       </section>
@@ -33,25 +48,17 @@ export default function CompanyPage() {
       <section className="border-b border-border">
         <div className="container-page grid gap-10 py-16 sm:py-20 lg:grid-cols-2">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-fg">
-              Mission
-            </h2>
+            <h2 className="font-display text-2xl font-semibold text-fg">Mission</h2>
             <p className="mt-4 text-base leading-relaxed text-fg-muted">
-              We believe intelligent technology should do more than generate
-              answers. It should help people understand problems, make
-              better decisions, and turn ideas into meaningful action.
+              Intelligent systems should do more than generate answers. They should help organizations run their operations
+              more clearly, and help people make better decisions with the time that is freed up.
             </p>
           </div>
           <div>
-            <h2 className="font-display text-2xl font-semibold text-fg">
-              Vision
-            </h2>
+            <h2 className="font-display text-2xl font-semibold text-fg">Who we help</h2>
             <p className="mt-4 text-base leading-relaxed text-fg-muted">
-              A coherent ecosystem of intelligent products and engineering
-              services that founders, engineers, and organizations can
-              depend on as real infrastructure for their work — not a
-              single tool, but a growing portfolio built on the same
-              engineering discipline.
+              Businesses with repeatable operational work and go-to-market processes that depend on manual effort. We start
+              with a specific problem, not a general transformation programme.
             </p>
           </div>
         </div>
@@ -59,37 +66,12 @@ export default function CompanyPage() {
 
       <section className="border-b border-border">
         <div className="container-page py-16 sm:py-20">
-          <h2 className="font-display text-2xl font-semibold text-fg">
-            Engineering philosophy
-          </h2>
+          <h2 className="font-display text-2xl font-semibold text-fg">How we operate</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-3">
-            {[
-              {
-                title: "Precision over spectacle",
-                description:
-                  "We'd rather ship a system that does a defined job reliably than a demo that impresses once.",
-              },
-              {
-                title: "Oversight by design",
-                description:
-                  "Autonomy and human approval aren't opposites. We design explicit approval points into agentic systems from the start.",
-              },
-              {
-                title: "Honest about status",
-                description:
-                  "Every product on this site shows its real development status. We'd rather say \"in development\" than overstate what's ready.",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-lg border border-border bg-surface p-6"
-              >
-                <h3 className="font-display text-lg font-semibold text-fg">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-                  {item.description}
-                </p>
+            {PRINCIPLES.map((item) => (
+              <div key={item.title} className="rounded-2xl border border-border bg-surface p-6">
+                <h3 className="font-display text-lg font-semibold text-fg">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{item.body}</p>
               </div>
             ))}
           </div>
@@ -98,15 +80,13 @@ export default function CompanyPage() {
 
       <section className="border-b border-border">
         <div className="container-page py-16 sm:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading
-              eyebrow="Product ecosystem"
-              title="What we're building"
-            />
-          </div>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <SectionHeading eyebrow="Work" title="What we are building" description="Software and engineering work, with the status of each stated plainly." />
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => (
               <ProductCard key={product.slug} product={product} />
+            ))}
+            {ventures.map((venture) => (
+              <ProductCard key={venture.slug} product={venture} />
             ))}
           </div>
         </div>
@@ -114,23 +94,20 @@ export default function CompanyPage() {
 
       <section>
         <div className="container-page py-16 sm:py-20">
-          <h2 className="font-display text-2xl font-semibold text-fg">
-            Long-term direction
-          </h2>
+          <h2 className="font-display text-2xl font-semibold text-fg">Where we are going</h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-fg-muted">
-            RayneOps is still early. Our focus right now is building each
-            product in the portfolio to a point where its real capabilities
-            match what&rsquo;s described on this site, and delivering services
-            engagements that prove out the same engineering discipline we
-            apply to our own products.
+            Our commercial focus is practical AI automation and AI-powered go-to-market services. Over time we expect to
+            offer GTM technology on its own, but that platform is under development and is not available. Aeryn is a longer
+            engineering effort, and it will only claim what its experiments show.
           </p>
         </div>
       </section>
 
       <CtaSection
         title="Want to know more about RayneOps?"
-        description="We're happy to talk through our product roadmap, our services approach, or a potential partnership."
-        primaryCta={{ label: "Get in Touch", href: "/contact" }}
+        description="We are happy to talk through our services, our products, and where a partnership might make sense."
+        primaryCta={{ label: "Get in touch", href: "/contact" }}
+        secondaryCta={{ label: "Discuss a Project", href: "/contact#project-enquiry" }}
       />
     </>
   );

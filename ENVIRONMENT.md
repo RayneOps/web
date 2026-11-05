@@ -1,68 +1,116 @@
 # Environment variables
 
-Copy `.env.example` to `.env.local` for development. In production, set these in the hosting provider. Never commit real values. Server-only secrets must not use the `NEXT_PUBLIC_` prefix.
+Every variable the code reads, grouped by purpose. The code is the authority: `src/lib/config/site.ts`, `src/lib/config/server-env.ts`, `src/lib/email/transactional.ts`, `src/lib/email/brevo.ts`, `src/lib/newsletter/brevo-contacts.ts`, `src/lib/rate-limit.ts`, `src/lib/data/*.ts`, `src/lib/seo/metadata.ts`, `src/app/layout.tsx`.
 
-Accessors that validate values live in `src/lib/config/server-env.ts`, `src/lib/db/supabase-store.ts`, `src/lib/security/admin.ts`, and `src/lib/email/transactional.ts`.
+## Rules
 
-## Site
+- Production values are set in the **Vercel project settings** (Settings → Environment Variables), once per environment: Production, Preview, and Development. Never commit real values.
+- `.env.example` lists names only, with blank values. For local development, copy it to `.env.local`, which is git-ignored.
+- Only `NEXT_PUBLIC_*` variables reach browser bundles. None of them is a secret.
+- Every secret below is server-only. Route handlers read them at request time.
+- A missing service never reports success. Forms return 503 with a direct-email fallback instead.
+- Claude and the repository never need production secret values. Set them in Vercel directly.
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Yes in production | Absolute origin for canonical URLs, sitemap, Open Graph, and email links. Falls back to `http://localhost:3000`. |
-| `GOOGLE_SITE_VERIFICATION` | Optional | Google Search Console HTML-tag verification token. |
-| `NEXT_PUBLIC_AERYN_NAME` | Optional | Display name for Aeryn Systems. Defaults to "Aeryn Systems" (a working name). The URL slug does not change. |
-| `NEXT_PUBLIC_ANALYTICS_ID` | Optional | Reserved for a future analytics provider. No provider script is loaded today. |
+## Site identity and metadata
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | **Yes, production** | `http://localhost:3000` | Origin for canonical URLs, sitemap, robots, Open Graph, and links in newsletter email. **Set to `https://rayneops.dev` in Vercel Production.** |
+| `GOOGLE_SITE_VERIFICATION` | Optional | none | Search Console HTML-tag token, emitted in the head |
+| `NEXT_PUBLIC_AERYN_NAME` | Optional | `Aeryn Systems` | Display name for the Aeryn venture. The URL slug does not change |
+
+### `NEXT_PUBLIC_SITE_URL` safeguards
+
+- A production build with a localhost origin logs a `[site-url]` warning. It does not fail the build. Read the build log before every production release.
+- A development run with `https://rayneops.dev` logs a `[site-url]` warning. Keep `.env.local` on `http://localhost:3000`.
+- An invalid value falls back to `http://localhost:3000` and logs a warning.
+- Preview deployments on Vercel should also set the value to their own preview origin, or accept localhost metadata for previews only.
 
 ## Venture websites
 
-Each `VENTURE_URL_*` must be an `https://` URL. Anything else keeps "Visit Website" disabled as Coming Soon.
+| Variable | Venture | Notes |
+|---|---|---|
+| `VENTURE_URL_OPENORBIT` | OpenOrbit | Set only to a verified `https://` URL. Unset keeps "Visit Website" disabled |
+| `VENTURE_URL_FORGEMIND` | ForgeMind | As above |
+| `VENTURE_URL_AERYN` | Aeryn Systems | As above |
 
-`VENTURE_URL_VENTUREPILOT`, `VENTURE_URL_OPENORBIT`, `VENTURE_URL_FORGEMIND`, `VENTURE_URL_ORVIA`, `VENTURE_URL_OPERYN`, `VENTURE_URL_RAYNECHAT`, `VENTURE_URL_AERYN`, `VENTURE_URL_STORE`.
+Any non-`https` value is ignored.
 
-## Storage (Supabase)
+## Business enquiries (Brevo transactional)
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `BREVO_API_KEY` | Yes | none | Brevo API key. Server-only. Sent only in the `api-key` header |
+| `BREVO_SENDER_EMAIL` | Yes | none | Sender address verified in Brevo |
+| `BREVO_SENDER_NAME` | Optional | `RayneOps` | Sender display name |
+| `ENQUIRY_RECIPIENT` | Optional | `rayneops.hq@gmail.com` | Inbox for project enquiries, general contact, and privacy requests |
+| `BUSINESS_INQUIRY_EMAIL` | Optional | none | Second fallback for the recipient |
+
+Enquiry notifications are addressed to the recipient and carry the enquirer's address as reply-to. Enquiry submitters are never added to Brevo contacts or marketing lists.
+
+Privacy requests use the same recipient and transport. Nothing is stored in a database.
+
+Without `BREVO_API_KEY` and `BREVO_SENDER_EMAIL`, enquiry and privacy forms report "temporarily unavailable" with the direct address rayneops.hq@gmail.com. Success is shown only after Brevo accepts the message. Brevo acceptance is not proof of inbox delivery.
+
+## Newsletter (Brevo Contacts)
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `BREVO_NEWSLETTER_LIST_ID` | Yes | none | Numeric id of the Brevo list that holds RayneOps Weekly subscribers |
+| `NEWSLETTER_DOUBLE_OPT_IN` | Optional | on (any value except `false`) | Confirmation email before a subscription is active. Set `false` only with counsel's agreement |
+| `BREVO_DOUBLE_OPTIN_TEMPLATE_ID` | Yes while double opt-in is on | none | Numeric id of the Brevo double opt-in template. Must contain Brevo's double opt-in confirmation link |
+| `BREVO_DOUBLE_OPTIN_REDIRECT_URL` | Optional | `https://rayneops.dev/insights` | Where Brevo sends subscribers after they confirm |
+
+Without the list id, or without the template id while double opt-in is on, subscription returns 503. The site never falls back to a silent add.
+
+### Brevo account setup (manual, before live use)
+
+1. Create the list for RayneOps Weekly and note its id.
+2. Create the contact attributes the site writes: `SOURCE` (text), `CONSENT_AT` (text), `CONSENT_VERSION` (text). Without them, Brevo may reject the contact.
+3. Create the double opt-in template and note its id. Follow Brevo's documentation for the confirmation link placeholder.
+4. Verify the sender domain or address used by `BREVO_SENDER_EMAIL`.
+
+### Unsubscribe behaviour
+
+- Each newsletter email must carry Brevo's unsubscribe link. Campaign sending is not yet enabled.
+- The site's unsubscribe form (on `/insights`) marks the address as blacklisted in Brevo. Unknown addresses receive the same reply.
+- A previously unsubscribed address is never re-added by the subscribe form. Brevo's suppression list is what enforces this.
+
+## Storage
+
+Supabase has been removed from the corporate website. Its only remaining role is holding subscription and early-access records that were collected earlier. Those records are not read or changed by the site. They are preserved pending a verified migration into Brevo. No variable is needed.
+
+## Rate limiting (Upstash, recommended in production)
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `SUPABASE_URL` | For applications, newsletter, privacy requests, admin | Project URL. Must be `https://` (localhost is allowed for development). |
-| `SUPABASE_SERVICE_ROLE_KEY` | Same | Server-only key. Bypasses row-level security. Never expose it to the browser. |
+| `UPSTASH_REDIS_REST_URL` | Strongly recommended | Shared rate-limit and duplicate-submission store |
+| `UPSTASH_REDIS_REST_TOKEN` | Same | Token for that database |
 
-Apply `supabase/migrations/0001_corporate_site.sql` before first use. Without these values, every data-backed form returns a 503 "temporarily unavailable" response. Nothing is reported as saved.
+Without them, limits are in memory. They reset on restart and are not shared between instances.
 
-## Email (Brevo)
+## Removed variables
 
-| Variable | Required | Purpose |
+These were used by discontinued features and are no longer read. Remove them from Vercel once confirmed unused:
+
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (database removed from the site)
+- `ADMIN_PASSPHRASE`, `ADMIN_SESSION_SECRET` (admin dashboard removed)
+- `RAYNECHAT_INVITATIONS_ENABLED`, `RAYNECHAT_INTEGRATION_SECRET`, `CRON_SECRET` (RayneChat programme discontinued)
+- `NEXT_PUBLIC_ANALYTICS_ID` (no analytics provider is loaded)
+
+## Automatic variables
+
+| Variable | Set by | Effect |
 |---|---|---|
-| `BREVO_API_KEY` | For any email | Brevo API key. |
-| `BREVO_SENDER_EMAIL` | For any email | Sender address verified in Brevo. |
-| `BREVO_SENDER_NAME` | Optional | Sender display name. Defaults to "RayneOps". |
-| `BUSINESS_INQUIRY_EMAIL` | For the contact form | Inbox that receives contact-form notifications. |
+| `NODE_ENV` | Next.js, Vercel, Playwright | Enables production-only `[site-url]` checks |
+| `CI` | CI systems | Playwright: forbids `.only`, enables retries |
 
-## Newsletter
+## Vercel checklist
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `NEWSLETTER_DOUBLE_OPT_IN` | on | Set to `false` only with counsel's agreement. Subscriptions then become active without a confirmation click. |
-
-## RayneChat early access
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `RAYNECHAT_INVITATIONS_ENABLED` | Off unless `true` | Master switch for sending invitations. Invitations also require an administrator to authorize the cohort. |
-| `RAYNECHAT_INTEGRATION_SECRET` | For activation callbacks | At least 32 characters. Shared with the RayneChat backend for HMAC signing. |
-| `CRON_SECRET` | For scheduled dispatch | At least 16 characters. Sent as `Authorization: Bearer <secret>` to `POST /api/cron/early-access`. |
-
-## Administration
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `ADMIN_PASSPHRASE` | For admin sign-in | At least 16 characters. Single operator passphrase. |
-| `ADMIN_SESSION_SECRET` | For admin sign-in | At least 32 characters. Signs the 8-hour session cookie. |
-
-## Rate limiting
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `UPSTASH_REDIS_REST_URL` | Recommended in production | Shared rate-limit and duplicate-submission store. |
-| `UPSTASH_REDIS_REST_TOKEN` | Recommended in production | Token for the same database. |
-
-Without these, rate limits are kept in memory, reset on restart, and are not shared across instances.
+1. Production: `NEXT_PUBLIC_SITE_URL=https://rayneops.dev`
+2. Production: `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `ENQUIRY_RECIPIENT` (confirm it is `rayneops.hq@gmail.com`)
+3. Production: `BREVO_NEWSLETTER_LIST_ID`, `BREVO_DOUBLE_OPTIN_TEMPLATE_ID`
+4. Production: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
+5. Optional: `GOOGLE_SITE_VERIFICATION`, `VENTURE_URL_*` (only verified https URLs)
+6. Confirm the build log contains no `[site-url]` warning
+7. Remove the removed variables listed above

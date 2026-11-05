@@ -1,71 +1,72 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Products", () => {
-  test("listing shows every product with a status badge and links to its detail page", async ({
-    page,
-  }) => {
+  test("lists OpenOrbit as the only active independent software product", async ({ page }) => {
     await page.goto("/products");
     const main = page.locator("#main-content");
 
-    await expect(main.getByRole("link", { name: /VenturePilot/ })).toBeVisible();
     await expect(main.getByRole("link", { name: /OpenOrbit/ })).toBeVisible();
-    await expect(main.getByRole("link", { name: /ForgeMind/ })).toBeVisible();
-    await expect(main.getByRole("link", { name: /Orvia/ })).toBeVisible();
-
-    await main.getByRole("link", { name: /VenturePilot/ }).click();
-    await expect(page).toHaveURL(/\/products\/venturepilot$/);
-    await expect(
-      page.getByRole("heading", { name: "VenturePilot", level: 1 }),
-    ).toBeVisible();
+    await expect(main.getByRole("link", { name: /VenturePilot|RayneChat|Orvia|Operyn|RayneOps Store/ })).toHaveCount(0);
   });
 
-  test("detail page shows problem, capabilities, and a working CTA for a private-alpha product", async ({
-    page,
-  }) => {
-    await page.goto("/products/venturepilot");
-
-    await expect(
-      page.locator("#main-content").getByText("Private Alpha", { exact: true }).first(),
-    ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "The problem" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Planned capabilities" })).toBeVisible();
-
-    await page.getByRole("link", { name: "Request early access" }).click();
-    await expect(page).toHaveURL(/\/contact$/);
-  });
-
-  test("detail page for a planned product uses the planned-product CTA copy", async ({
-    page,
-  }) => {
-    await page.goto("/products/orvia");
-
-    await expect(
-      page.locator("#main-content").getByText("Planned", { exact: true }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Planned capabilities" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Get in touch about this product" }),
-    ).toBeVisible();
-  });
-
-  test("detail page links to related products", async ({ page }) => {
-    await page.goto("/products/forgemind");
+  test("OpenOrbit page shows its real status and never claims general availability", async ({ page }) => {
+    await page.goto("/products/openorbit");
     const main = page.locator("#main-content");
 
-    await expect(page.getByRole("heading", { name: "Related ventures" })).toBeVisible();
-    await expect(main.getByRole("link", { name: /VenturePilot/ })).toBeVisible();
-  });
-  test("unknown product slug returns HTTP 404", async ({ page }) => {
-    const response = await page.goto("/products/not-a-real-product");
-    expect(response?.status()).toBe(404);
+    await expect(main.getByRole("heading", { name: "OpenOrbit", level: 1 })).toBeVisible();
+    await expect(main.getByText("In Development", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Planned capabilities" })).toBeVisible();
+    await expect(main.getByText(/not generally available/i).first()).toBeVisible();
   });
 
-  test("unknown product slug shows the not-found page", async ({ page }) => {
-    await page.goto("/products/not-a-real-product");
-    await expect(
-      page.getByRole("heading", { name: "We couldn’t find that page." }),
-    ).toBeVisible();
+  test("OpenOrbit's Visit Website action stays disabled without a verified URL", async ({ page }) => {
+    await page.goto("/products/openorbit");
+    await expect(page.getByRole("button", { name: /Visit Website \(Coming Soon\)/ })).toBeDisabled();
+    await expect(page.getByRole("link", { name: /Visit Website/ })).toHaveCount(0);
+  });
+
+  test("OpenOrbit covers the approved opportunity types", async ({ page }) => {
+    await page.goto("/products/openorbit");
+    const main = page.locator("#main-content");
+    await expect(main.getByText(/scholarships, grants, fellowships, competitions, internships, and events/).first()).toBeVisible();
+  });
+
+  test("unknown product slugs return HTTP 404", async ({ request }) => {
+    expect((await request.get("/products/not-a-real-product")).status()).toBe(404);
+  });
+});
+
+test.describe("Aeryn Systems and ForgeMind", () => {
+  test("Aeryn page is branded as a RayneOps venture with honest status", async ({ page }) => {
+    await page.goto("/aeryn");
+    const main = page.locator("#main-content");
+
+    await expect(main.getByRole("heading", { name: "Aeryn Systems", level: 1 })).toBeVisible();
+    await expect(main.getByText("by RayneOps").first()).toBeVisible();
+    await expect(main.getByText(/No physical prototype, flight test, or aerial vehicle/)).toBeVisible();
+  });
+
+  test("Aeryn separates current experiments from long-term objectives", async ({ page }) => {
+    await page.goto("/aeryn");
+    await expect(page.locator("#main-content").getByText("Current experiments", { exact: true })).toBeVisible();
+    await expect(page.locator("#main-content").getByText("Long-term objectives", { exact: true })).toBeVisible();
+  });
+
+  test("ForgeMind lives under Aeryn at /aeryn/forgemind", async ({ page }) => {
+    await page.goto("/aeryn/forgemind");
+    const main = page.locator("#main-content");
+    await expect(main.getByRole("heading", { name: "ForgeMind", level: 1 })).toBeVisible();
+    await expect(main.getByText("Private Alpha", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Aeryn Systems" }).first()).toHaveAttribute("href", "/aeryn");
+  });
+
+  test("ForgeMind is not presented as a general-purpose engineering assistant", async ({ page }) => {
+    await page.goto("/aeryn/forgemind");
+    await expect(page.locator("#main-content").getByText(/not a general-purpose engineering assistant/).first()).toBeVisible();
+  });
+
+  test("ForgeMind's planned work is not described as working", async ({ page }) => {
+    await page.goto("/aeryn/forgemind");
+    await expect(page.locator("#main-content").getByText(/Simulation workflows for aerial robotics \(planned/).first()).toBeVisible();
   });
 });

@@ -3,6 +3,7 @@ export interface ApiData {
   message?: string;
   code?: string;
   saved?: boolean;
+  sent?: boolean;
   emailSent?: boolean;
   fieldErrors?: Record<string, string[] | undefined>;
 }

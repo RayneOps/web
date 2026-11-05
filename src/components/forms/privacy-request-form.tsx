@@ -22,7 +22,7 @@ export function PrivacyRequestForm() {
     if (result.status === 503) {
       setState({
         kind: "unavailable",
-        message: result.data.message ?? "Privacy requests are temporarily unavailable. Please email us instead.",
+        message: result.data.message ?? "Privacy requests are temporarily unavailable. Please email rayneops.hq@gmail.com directly.",
       });
       return;
     }
@@ -33,7 +33,7 @@ export function PrivacyRequestForm() {
     setEmail("");
     setRequestType("");
     setDetails("");
-    setState({ kind: "success", message: result.data.message ?? "We have recorded your request." });
+    setState({ kind: "success", message: result.data.message ?? "Your request has been sent." });
   }
 
   return (
@@ -56,8 +56,8 @@ export function PrivacyRequestForm() {
           <option value="" disabled>
             Select a request
           </option>
-          <option value="delete_early_access">Delete my early-access application data</option>
           <option value="delete_newsletter">Delete my newsletter subscription data</option>
+          <option value="delete_enquiry">Delete data from my project enquiry</option>
           <option value="access">Give me a copy of the data you hold about me</option>
           <option value="other">Something else</option>
         </select>

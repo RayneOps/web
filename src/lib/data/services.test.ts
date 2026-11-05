@@ -6,9 +6,7 @@ import { getService, services } from "./services";
 
 describe("service data", () => {
   it("finds a service by slug", () => {
-    expect(getService("workflow-automation")?.name).toBe(
-      "Business Process & Workflow Automation",
-    );
+    expect(getService("business-integrations")?.name).toBe("Business Systems Integration");
   });
 
   it("returns undefined for an unknown slug", () => {
@@ -25,7 +23,7 @@ describe("service data", () => {
 
   it("every service name has a matching option in the contact form's service interest list", () => {
     for (const service of services) {
-      expect(serviceInterests).toContain(service.name);
+      expect(serviceInterests).toContain(`AI Automation: ${service.name}`);
     }
   });
 });

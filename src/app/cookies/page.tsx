@@ -40,7 +40,7 @@ export default function CookiePolicyPage() {
             <p className="mt-3">
               Analytics are optional and off by default. This site does not currently load a third-party analytics script. If
               analytics are added, they will run only after you choose &ldquo;Accept analytics&rdquo;. The events we record
-              are limited to: contact inquiries, newsletter subscriptions, early-access applications, product interest, and
+              are limited to: contact inquiries, newsletter subscriptions, project enquiries, product interest, and
               service inquiries. We never record names, email addresses, or project details.
             </p>
           </section>

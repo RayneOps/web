@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 
-import { getStore } from "@/lib/db";
-import { badRequest, clientIp, parseJson, readBodyText, serviceUnavailable, tooManyRequests } from "@/lib/http/api";
+import { enquiryRecipient } from "@/lib/config/server-env";
+import { readEmailConfig, sendTransactionalEmail } from "@/lib/email/transactional";
+import { badRequest, clientIp, parseJson, readBodyText, tooManyRequests } from "@/lib/http/api";
+import { privacyRequestEmail } from "@/lib/privacy/requests";
 import { isRateLimited } from "@/lib/rate-limit";
-import { createPrivacyRequest } from "@/lib/privacy/service";
 import { privacyRequestSchema } from "@/lib/validations/corporate";
 
+const UNAVAILABLE = "Privacy requests are temporarily unavailable. Please email rayneops.hq@gmail.com directly.";
+
 export async function POST(request: Request) {
-  const store = getStore();
-  if (!store) return serviceUnavailable("Privacy requests are temporarily unavailable. Please email us instead.");
   if (await isRateLimited(clientIp(request), "privacy-request")) return tooManyRequests();
 
   const body = await readBodyText(request);
@@ -21,18 +22,26 @@ export async function POST(request: Request) {
     return badRequest("Please check the form and try again.", input.error.flatten().fieldErrors);
   }
   if (input.data.website) {
-    return NextResponse.json({ ok: true, saved: false, message: "Thanks." }, { status: 202 });
+    return NextResponse.json({ ok: true, sent: false, message: "Thanks." }, { status: 202 });
   }
 
-  const saved = await createPrivacyRequest(
-    store,
-    { email: input.data.email, requestType: input.data.requestType, details: input.data.details || undefined },
-    new Date(),
-  );
-  if (!saved) return serviceUnavailable("We could not record your request. Please try again or email us.");
+  if (!readEmailConfig()) {
+    return NextResponse.json({ ok: false, code: "service_unavailable", message: UNAVAILABLE }, { status: 503 });
+  }
+
+  const message = privacyRequestEmail({
+    to: enquiryRecipient(),
+    email: input.data.email,
+    requestType: input.data.requestType,
+    details: input.data.details || undefined,
+  });
+  const result = await sendTransactionalEmail(message);
+  if (!result.sent) {
+    return NextResponse.json({ ok: false, code: "delivery_failed", message: UNAVAILABLE }, { status: 502 });
+  }
 
   return NextResponse.json(
-    { ok: true, saved: true, message: "We have recorded your request and will respond within the period described in our Privacy Policy." },
+    { ok: true, sent: true, message: "Your request has been sent. We will respond within the period described in our Privacy Policy." },
     { status: 201 },
   );
 }

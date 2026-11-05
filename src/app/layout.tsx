@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 
-import { CookieBanner } from "@/components/layout/cookie-banner";
+import { CookieBannerLoader } from "@/components/layout/cookie-banner-loader";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { ThemeProvider } from "@/components/layout/theme-provider";
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
-          <CookieBanner />
+          <CookieBannerLoader />
         </ThemeProvider>
       </body>
     </html>

@@ -1,3 +1,4 @@
+import { enquiryRecipient } from "@/lib/config/server-env";
 import type { ContactFormValues } from "@/lib/validations/contact";
 
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
@@ -30,13 +31,13 @@ export async function sendContactNotification(
 ): Promise<SendResult> {
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.BREVO_SENDER_EMAIL;
-  const recipientEmail = process.env.BUSINESS_INQUIRY_EMAIL;
+  const recipientEmail = enquiryRecipient();
 
-  if (!apiKey || !senderEmail || !recipientEmail) {
+  if (!apiKey || !senderEmail) {
     return {
       sent: false,
       reason:
-        "Email delivery is not configured (missing BREVO_API_KEY, BREVO_SENDER_EMAIL, or BUSINESS_INQUIRY_EMAIL).",
+        "Email delivery is not configured (missing BREVO_API_KEY or BREVO_SENDER_EMAIL).",
     };
   }
 

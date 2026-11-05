@@ -5,163 +5,170 @@ export interface Service {
   problem: string;
   approach: string;
   deliverables: string[];
+  // Labelled as illustrative examples. None of these describes a delivered client engagement.
   exampleWorkflows: string[];
   integrationPossibilities: string[];
   whoFor: string[];
   icon: "agents" | "automation" | "chatbots" | "integration" | "intelligence";
 }
 
+// AI Automation offerings. Separate from GTM Systems (see src/app/gtm). No fixed prices are listed.
 export const services: Service[] = [
   {
-    slug: "ai-agents-agentic-systems",
-    name: "Custom AI Agents & Agentic Systems",
+    slug: "customer-enquiry-automation",
+    name: "Customer Enquiry & Communication Automation",
     shortDescription:
-      "Autonomous and semi-autonomous AI agents built around a specific business process, with the oversight and approval steps that process actually needs.",
+      "Automated handling of incoming enquiries: triage, first responses drafted or sent within rules you approve, and clean handover to a person when needed.",
     problem:
-      "General-purpose AI assistants don't know your workflows, tools, or approval chain, so teams end up copying information back and forth instead of letting the work run on its own.",
+      "Enquiries arrive across email, web forms, and messaging. Response times slip, details are re-typed between tools, and good leads wait while staff sort the inbox.",
     approach:
-      "We design agent workflows around your existing tools and data, define where human approval is required, and build in auditability so every agent action can be reviewed.",
+      "We map where enquiries come from and what a good response looks like, then build triage and response workflows with explicit human-approval points for anything consequential.",
     deliverables: [
-      "An agent architecture mapped to your specific process",
-      "Integration with the tools and data sources the agent needs",
-      "Approval and escalation points for consequential actions",
-      "Monitoring so you can see what the agent did and why",
+      "Enquiry intake mapped across your channels",
+      "Triage rules and routing to the right person",
+      "Drafted or sent first responses, within the rules you set",
+      "Handover notes so staff never start from zero",
     ],
     exampleWorkflows: [
-      "An agent that triages inbound requests and drafts responses for review",
-      "An agent that monitors a data source and flags items that need attention",
-      "A multi-step agent that executes a defined business process end to end, with approvals at key steps",
+      "Illustrative: a property enquiry from a web form is classified, matched to listings, and answered with a draft that an agent reviews before sending",
+      "Illustrative: out-of-hours enquiries are acknowledged and queued with a summary for the next working day",
     ],
-    integrationPossibilities: [
-      "CRM and support platforms",
-      "Internal databases and APIs",
-      "Messaging tools such as Slack or email",
-    ],
+    integrationPossibilities: ["Email and web forms", "CRM and help-desk tools", "Messaging platforms"],
     whoFor: [
-      "Teams with a repeatable process that currently requires manual coordination",
-      "Organizations ready to put a defined approval model around AI-driven actions",
-    ],
-    icon: "agents",
-  },
-  {
-    slug: "workflow-automation",
-    name: "Business Process & Workflow Automation",
-    shortDescription:
-      "Automation for the repetitive, multi-step processes that currently depend on people manually moving information between systems.",
-    problem:
-      "Manual handoffs between tools and teams slow down operations and introduce errors that are hard to trace back to their source.",
-    approach:
-      "We map the current process end to end, identify where automation removes manual work without removing necessary oversight, and implement it against your existing systems.",
-    deliverables: [
-      "A documented process map of the automated workflow",
-      "Automation connecting the relevant systems and tools",
-      "Error handling and visibility into failed or flagged steps",
-    ],
-    exampleWorkflows: [
-      "Automating data entry and reconciliation between two systems",
-      "Routing and prioritizing operational requests automatically",
-      "Triggering downstream actions when a defined condition is met",
-    ],
-    integrationPossibilities: [
-      "Spreadsheets and internal tools",
-      "ERP, CRM, and finance systems",
-      "Custom and third-party APIs",
-    ],
-    whoFor: [
-      "Operations teams spending significant time on manual, repeatable tasks",
-      "Organizations scaling past what manual processes can reliably support",
-    ],
-    icon: "automation",
-  },
-  {
-    slug: "ai-chatbots-customer-support",
-    name: "AI Chatbots & Intelligent Customer Support",
-    shortDescription:
-      "Conversational AI for customer-facing and internal support, grounded in your own documentation and escalation rules.",
-    problem:
-      "Generic chatbots frustrate customers when they can't answer questions specific to your business or don't know when to hand off to a human.",
-    approach:
-      "We build support experiences grounded in your documentation and policies, with clear escalation paths to a human when the conversation needs one.",
-    deliverables: [
-      "A chatbot grounded in your product and policy documentation",
-      "Defined escalation rules to human support",
-      "Conversation analytics to identify gaps in coverage",
-    ],
-    exampleWorkflows: [
-      "First-line customer support that resolves common questions automatically",
-      "Internal helpdesk support for employee questions",
-      "Lead qualification conversations before handoff to sales",
-    ],
-    integrationPossibilities: [
-      "Existing help desk and support platforms",
-      "Website and in-product chat widgets",
-      "Knowledge bases and documentation systems",
-    ],
-    whoFor: [
-      "Teams with a high volume of repetitive support questions",
-      "Organizations that want faster response times without losing escalation quality",
+      "Businesses where enquiry volume outpaces the people who answer it",
+      "Teams losing time to re-keying the same details across tools",
     ],
     icon: "chatbots",
   },
   {
-    slug: "custom-software-integration",
-    name: "Custom Software & Systems Integration",
+    slug: "ai-agents-task-automation",
+    name: "AI Agents & Task Automation",
     shortDescription:
-      "Custom-built software and integrations that connect the systems your business already depends on.",
+      "Task-focused AI agents that work through defined steps with your tools, and stop for approval where a mistake would be costly.",
     problem:
-      "Off-the-shelf software rarely fits a business exactly, and disconnected systems force teams to maintain the same information in multiple places.",
+      "Routine multi-step tasks depend on people copying information between systems. A general chatbot cannot take those actions safely or reliably.",
     approach:
-      "We scope the specific gap your current tools leave open, then design and build software or integrations that close it without disrupting what already works.",
+      "We scope one process at a time, define the tools the agent may use and the decisions it may not make, then test it on real examples before it runs unattended.",
     deliverables: [
-      "Custom software scoped to a defined business need",
-      "Integrations between existing systems",
-      "Documentation for ongoing maintenance and handoff",
+      "A written process definition and agent scope",
+      "Tool access limited to what the process needs",
+      "Approval steps for consequential actions",
+      "Logs that show what the agent did and why",
     ],
     exampleWorkflows: [
-      "Building an internal tool to replace a manual, spreadsheet-based process",
-      "Connecting two systems that currently require manual data transfer",
-      "Extending an existing platform with custom functionality",
+      "Illustrative: an agent compiles a weekly pipeline summary from three sources and posts it for review",
+      "Illustrative: an agent prepares follow-up tasks after a meeting and asks for approval before sending",
     ],
-    integrationPossibilities: [
-      "Internal and third-party APIs",
-      "Legacy systems that need a modern interface",
-      "Cloud infrastructure and databases",
-    ],
+    integrationPossibilities: ["Internal APIs", "Spreadsheets and databases", "Team messaging"],
     whoFor: [
-      "Organizations with a specific operational gap generic software doesn't solve",
-      "Teams maintaining the same data across disconnected tools",
+      "Teams with a repeatable process that needs many small steps",
+      "Organizations ready to define approval rules for automated actions",
+    ],
+    icon: "agents",
+  },
+  {
+    slug: "business-integrations",
+    name: "Business Systems Integration",
+    shortDescription:
+      "Connecting the systems your business already uses, so information moves once and stays consistent across them.",
+    problem:
+      "Operational data lives in separate tools. Manual transfers introduce errors that are hard to trace, and reporting depends on someone reconciling spreadsheets.",
+    approach:
+      "We map the data flows, choose the integration approach that fits each system's API and limits, and add monitoring so failed transfers are visible.",
+    deliverables: [
+      "A process and data-flow map",
+      "Integrations between the relevant systems",
+      "Error handling and alerts for failed steps",
+      "Documentation for ongoing operation",
+    ],
+    exampleWorkflows: [
+      "Illustrative: a signed document triggers a record update in the CRM and a task in the operations tool",
+      "Illustrative: a nightly reconciliation flags mismatches between billing and bookings",
+    ],
+    integrationPossibilities: ["REST and webhook APIs", "Accounting and finance tools", "CRM and property-management systems"],
+    whoFor: [
+      "Operations teams reconciling data by hand",
+      "Businesses whose tools were chosen independently and do not talk to each other",
     ],
     icon: "integration",
   },
   {
-    slug: "data-research-intelligence",
-    name: "AI-Powered Data, Research & Operational Intelligence",
+    slug: "document-knowledge-automation",
+    name: "Document & Knowledge Automation",
     shortDescription:
-      "AI-assisted research and data analysis that turns scattered information into decisions your team can act on.",
+      "Turning contracts, reports, listings, and internal guides into searchable, grounded answers and structured data your team can check.",
     problem:
-      "Useful information is often spread across documents, spreadsheets, and systems that no one has time to fully analyze, so decisions get made with partial context.",
+      "Knowledge sits in folders no one searches. Staff re-read the same documents to answer the same questions, and data trapped in PDFs never reaches the systems that need it.",
     approach:
-      "We build research and analysis pipelines tailored to your data sources and the specific decisions they need to inform.",
+      "We build retrieval over the documents you choose, return answers with their source passages, and extract structured fields with a review step before they are written anywhere.",
     deliverables: [
-      "A data and research pipeline tailored to your sources",
-      "Structured outputs built for the decisions they support",
-      "Ongoing monitoring where the underlying data changes regularly",
+      "Indexed document collection with access rules",
+      "Answers that cite their source passages",
+      "Structured extraction with a review queue",
+      "Notes on accuracy limits and how they were tested",
     ],
     exampleWorkflows: [
-      "Aggregating and summarizing research from multiple sources",
-      "Monitoring operational data and surfacing anomalies",
-      "Turning raw data into structured reporting for decision-makers",
+      "Illustrative: staff ask questions across lease and inspection documents and get the clause and page it came from",
+      "Illustrative: key terms are extracted from incoming documents into a review table",
     ],
-    integrationPossibilities: [
-      "Internal databases and data warehouses",
-      "Public and licensed data sources",
-      "Business intelligence and reporting tools",
-    ],
+    integrationPossibilities: ["Shared drives and document stores", "Knowledge bases", "Structured databases"],
     whoFor: [
-      "Teams making decisions based on data spread across multiple sources",
-      "Organizations that need ongoing monitoring, not a one-time report",
+      "Teams whose answers depend on long documents",
+      "Organizations that need extracted data checked before use",
     ],
     icon: "intelligence",
+  },
+  {
+    slug: "digital-workplace",
+    name: "Digital Workplace Solutions",
+    shortDescription:
+      "A connected set of AI-assisted workflows for everyday office work: requests, approvals, knowledge, and reporting, delivered as a service rather than a product.",
+    problem:
+      "Daily work is spread across requests, approvals, shared files, and reporting, with much of the coordination done by hand.",
+    approach:
+      "We identify the workflows that cause the most friction, implement them on the tools already in use, and train the team on the parts that need their judgement.",
+    deliverables: [
+      "A workplace workflow assessment",
+      "Automated request and approval flows",
+      "Knowledge access for staff",
+      "Training and handover",
+    ],
+    exampleWorkflows: [
+      "Illustrative: a staff request is routed to the right approver with the context already attached",
+      "Illustrative: a weekly operations report is assembled from the team's existing tools",
+    ],
+    integrationPossibilities: ["Workplace chat and email", "Document storage", "Approval and ticketing tools"],
+    whoFor: [
+      "Small and mid-sized organizations with informal coordination processes",
+      "Teams adopting AI tools without a plan for how they fit into daily work",
+    ],
+    icon: "automation",
+  },
+  {
+    slug: "custom-ai-systems",
+    name: "Custom AI Systems",
+    shortDescription:
+      "Purpose-built AI applications for a specific operational need, engineered to be tested, observable, and maintainable.",
+    problem:
+      "Off-the-shelf AI tools rarely match a specific workflow, and prototypes that work in a demo often fail in daily use.",
+    approach:
+      "We scope the application around one measurable outcome, build it with tests and monitoring, and hand it over with documentation the team can maintain.",
+    deliverables: [
+      "Scoped application specification",
+      "Working application with automated tests",
+      "Monitoring and logging",
+      "Documentation and handover",
+    ],
+    exampleWorkflows: [
+      "Illustrative: an internal tool that prepares standard proposals from a structured brief",
+      "Illustrative: a review dashboard for AI-drafted responses, with approval tracking",
+    ],
+    integrationPossibilities: ["Your existing APIs and data", "Cloud hosting you control", "Authentication you already use"],
+    whoFor: [
+      "Teams with a specific workflow that no existing tool supports",
+      "Organizations that need AI features they can test and maintain",
+    ],
+    icon: "agents",
   },
 ];
 

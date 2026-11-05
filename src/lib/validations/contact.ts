@@ -9,11 +9,14 @@ export const inquiryTypes = [
 ] as const;
 
 export const serviceInterests = [
-  "Custom AI Agents & Agentic Systems",
-  "Business Process & Workflow Automation",
-  "AI Chatbots & Intelligent Customer Support",
-  "Custom Software & Systems Integration",
-  "AI-Powered Data, Research & Operational Intelligence",
+  "AI Automation: Customer Enquiry & Communication Automation",
+  "AI Automation: AI Agents & Task Automation",
+  "AI Automation: Business Systems Integration",
+  "AI Automation: Document & Knowledge Automation",
+  "AI Automation: Digital Workplace Solutions",
+  "AI Automation: Custom AI Systems",
+  "GTM: Managed AI GTM",
+  "GTM: GTM Technology",
   "Not sure yet",
 ] as const;
 

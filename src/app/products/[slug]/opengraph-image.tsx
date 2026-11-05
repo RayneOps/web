@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { allVentures, getAnyVenture } from "@/lib/data/catalog";
+import { products, getProduct } from "@/lib/data/products";
 import { STATUS_LABEL } from "@/lib/data/status";
 import { OgImageContent } from "@/lib/og-image";
 
@@ -9,19 +9,19 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return allVentures.map((venture) => ({ slug: venture.slug }));
+  return products.map((product) => ({ slug: product.slug }));
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const venture = getAnyVenture(slug);
+  const product = getProduct(slug);
 
   return new ImageResponse(
     (
       <OgImageContent
-        eyebrow={venture ? STATUS_LABEL[venture.status] : "RayneOps"}
-        title={venture?.name ?? "RayneOps"}
-        description={venture?.tagline ?? "Engineering Intelligence. Automating Possibilities."}
+        eyebrow={product ? STATUS_LABEL[product.status] : "RayneOps"}
+        title={product?.name ?? "RayneOps"}
+        description={product?.tagline ?? "Engineering intelligent systems. Building what comes next."}
       />
     ),
     size,

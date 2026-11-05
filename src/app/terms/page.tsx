@@ -3,7 +3,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = buildPageMetadata({
   title: "Terms of Service",
-  description: "Terms governing use of the RayneOps website, early-access applications, and the newsletter.",
+  description: "Terms governing use of the RayneOps website, enquiries, and the newsletter.",
   path: "/terms",
 });
 
@@ -36,12 +36,10 @@ export default function TermsPage() {
             </p>
           </section>
           <section>
-            <h2 className="font-display text-xl font-semibold text-fg">RayneChat early access</h2>
+            <h2 className="font-display text-xl font-semibold text-fg">Discontinued programmes</h2>
             <p className="mt-3">
-              Submitting an application does not entitle you to access. Applications are reviewed individually. Approved
-              applicants receive a single-use invitation when their cohort is authorized, and a trial of 15 days that begins
-              when access is activated. Trials may end earlier if the program changes; we will tell you by email. Testimonials
-              are published only with your separate written permission.
+              The RayneChat early-access programme has been discontinued. No new applications are accepted, and no
+              invitations or trials are offered. Records from that programme are handled as described in the Privacy Policy.
             </p>
           </section>
           <section>

@@ -10,20 +10,20 @@ const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
 ];
 
+// V3 inventory: the ten public pages named in the brief, plus detail and utility pages.
 const PAGES = [
   { name: "home", path: "/" },
-  { name: "products", path: "/products" },
-  { name: "product-detail", path: "/products/venturepilot" },
-  { name: "product-detail-coming-soon", path: "/products/orvia" },
   { name: "solutions", path: "/solutions" },
-  { name: "solution-detail", path: "/solutions/ai-agents-agentic-systems" },
+  { name: "gtm", path: "/gtm" },
+  { name: "products", path: "/products" },
+  { name: "openorbit", path: "/products/openorbit" },
+  { name: "aeryn", path: "/aeryn" },
+  { name: "forgemind", path: "/aeryn/forgemind" },
+  { name: "insights", path: "/insights" },
   { name: "company", path: "/company" },
   { name: "contact", path: "/contact" },
-  { name: "early-access", path: "/early-access" },
-  { name: "early-access-apply", path: "/early-access/apply" },
-  { name: "developer-hub", path: "/developer-hub" },
-  { name: "aeryn-systems", path: "/products/aeryn-systems" },
-  { name: "rayneops-store", path: "/products/rayneops-store" },
+  { name: "solution-detail", path: "/solutions/customer-enquiry-automation" },
+  { name: "insight-detail", path: "/insights/choosing-what-to-automate-first" },
   { name: "cookies", path: "/cookies" },
   { name: "privacy-requests", path: "/privacy/requests" },
 ];

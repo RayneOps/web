@@ -11,7 +11,7 @@ import { getVentureWebsite } from "@/lib/ventures/website";
 // becomes a link when a verified https URL is configured; otherwise it stays disabled.
 export function VentureDetail({ venture }: { venture: Product }) {
   const websiteUrl = getVentureWebsite(venture.websiteEnvKey);
-  const ctaHref = venture.status === "early-access" ? "/early-access" : "/contact";
+  const ctaHref = "/contact";
   const isShipping = venture.status === "early-access" || venture.status === "beta" || venture.status === "live";
 
   return (

@@ -1,19 +1,13 @@
 import { NextResponse } from "next/server";
 
-import { absoluteUrl } from "@/lib/config/site";
-import { getStore } from "@/lib/db";
-import { newsletterDoubleOptIn } from "@/lib/config/server-env";
-import { confirmNewsletterEmail } from "@/lib/email/templates";
-import { sendTransactionalEmail } from "@/lib/email/transactional";
-import { badRequest, clientIp, parseJson, readBodyText, serviceUnavailable, tooManyRequests } from "@/lib/http/api";
-import { subscribe } from "@/lib/newsletter/service";
+import { readNewsletterConfig, subscribeToNewsletter } from "@/lib/newsletter/brevo-contacts";
+import { badRequest, clientIp, parseJson, readBodyText, tooManyRequests } from "@/lib/http/api";
 import { isRateLimited } from "@/lib/rate-limit";
 import { newsletterSchema } from "@/lib/validations/corporate";
 
-export async function POST(request: Request) {
-  const store = getStore();
-  if (!store) return serviceUnavailable("Newsletter sign-up is temporarily unavailable. Please try again later.");
+const UNAVAILABLE = "Newsletter sign-up is temporarily unavailable. Please try again later.";
 
+export async function POST(request: Request) {
   if (await isRateLimited(clientIp(request), "newsletter")) return tooManyRequests();
 
   const body = await readBodyText(request);
@@ -26,51 +20,41 @@ export async function POST(request: Request) {
     return badRequest("Please check your email address and consent, then try again.", input.error.flatten().fieldErrors);
   }
   if (input.data.website) {
-    return NextResponse.json({ ok: true, saved: false, message: "Thanks for subscribing." }, { status: 202 });
+    return NextResponse.json({ ok: true, sent: false, message: "Thanks for subscribing." }, { status: 202 });
   }
 
-  const outcome = await subscribe(
-    store,
-    {
-      email: input.data.email,
-      consent: input.data.consent,
-      topics: input.data.topics,
-      doubleOptIn: newsletterDoubleOptIn(),
-    },
-    new Date(),
-  );
-
-  if (outcome.kind === "error") {
-    return serviceUnavailable("We could not save your subscription. Please try again later.");
+  const config = readNewsletterConfig();
+  if (!config) {
+    return NextResponse.json({ ok: false, code: "service_unavailable", message: UNAVAILABLE }, { status: 503 });
   }
 
-  if (outcome.kind === "already") {
-    // Same wording whether or not the address exists, so the form cannot reveal subscribers.
+  const result = await subscribeToNewsletter(input.data.email, config, new Date());
+
+  if (result.kind === "error") {
+    if (result.reason === "not-configured") {
+      return NextResponse.json({ ok: false, code: "service_unavailable", message: UNAVAILABLE }, { status: 503 });
+    }
+    return NextResponse.json(
+      { ok: false, code: "delivery_failed", message: "We could not save your subscription. Please try again later." },
+      { status: 502 },
+    );
+  }
+
+  // Neutral wording for suppressed addresses, so the response does not reveal who has unsubscribed.
+  if (result.kind === "suppressed") {
     return NextResponse.json({
       ok: true,
       saved: false,
-      message: "If this address is not already subscribed, a confirmation email is on its way.",
+      message: "If this address can receive RayneOps Weekly, a confirmation email is on its way.",
     });
   }
 
-  if (outcome.kind === "subscribed") {
-    return NextResponse.json({ ok: true, saved: true, message: "You are subscribed to RayneOps Weekly." }, { status: 201 });
+  if (result.kind === "pending") {
+    return NextResponse.json(
+      { ok: true, saved: false, message: "Check your inbox and confirm your subscription to finish signing up." },
+      { status: 202 },
+    );
   }
 
-  // Pending: the subscription exists only once the link is confirmed. Do not claim it is active.
-  const email = confirmNewsletterEmail(absoluteUrl(`/newsletter/confirm?token=${outcome.confirmToken}`));
-  const sent = await sendTransactionalEmail({
-    to: input.data.email,
-    subject: email.subject,
-    html: email.html,
-    text: email.text,
-  });
-  if (!sent.sent) {
-    return serviceUnavailable("We saved your request but could not send the confirmation email. Please try again later.");
-  }
-
-  return NextResponse.json(
-    { ok: true, saved: true, message: "Check your inbox and confirm your subscription to finish signing up." },
-    { status: 201 },
-  );
+  return NextResponse.json({ ok: true, saved: true, message: "You are subscribed to RayneOps Weekly." }, { status: 201 });
 }

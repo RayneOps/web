@@ -6,12 +6,14 @@ export function SectionHeading({
   description,
   align = "left",
   className,
+  level = 2,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   align?: "left" | "center";
   className?: string;
+  level?: 1 | 2;
 }) {
   return (
     <div
@@ -26,9 +28,15 @@ export function SectionHeading({
           {eyebrow}
         </p>
       ) : null}
-      <h2 className="balance-text mt-3 font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
-        {title}
-      </h2>
+      {level === 1 ? (
+        <h1 className="balance-text mt-3 font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+          {title}
+        </h1>
+      ) : (
+        <h2 className="balance-text mt-3 font-display text-3xl font-semibold tracking-tight text-fg sm:text-4xl">
+          {title}
+        </h2>
+      )}
       {description ? (
         <p className="mt-4 text-base leading-relaxed text-fg-muted">
           {description}
