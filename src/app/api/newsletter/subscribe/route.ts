@@ -33,6 +33,10 @@ export async function POST(request: Request) {
   const result = await subscribeToNewsletter(input.data.email, config, new Date());
 
   if (result.kind === "error") {
+    // Logs the failing Brevo step, HTTP status, and Brevo error code. Never the address, key, or message text.
+    console.error(
+      `[newsletter] Brevo ${result.step ?? "request"} failed: status ${result.status ?? "none"}, code ${result.code ?? "none"}, reason ${result.reason}`,
+    );
     return NextResponse.json(
       { ok: false, code: "delivery_failed", message: "We could not save your subscription. Please try again later." },
       { status: 502 },
@@ -44,7 +48,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       saved: false,
-      message: "If this address can receive RayneOps Weekly, a confirmation email is on its way.",
+      message: "If this address can receive RayneOps Insights, a confirmation email is on its way.",
     });
   }
 
@@ -55,5 +59,5 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true, saved: true, message: "You are subscribed to RayneOps Weekly." }, { status: 201 });
+  return NextResponse.json({ ok: true, saved: true, message: "You are subscribed to RayneOps Insights." }, { status: 201 });
 }

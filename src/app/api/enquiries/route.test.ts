@@ -44,7 +44,6 @@ describe("POST /api/enquiries", () => {
     vi.stubEnv("BREVO_API_KEY", "test-key-123");
     vi.stubEnv("BREVO_SENDER_EMAIL", "noreply@rayneops.dev");
     vi.stubEnv("ENQUIRY_RECIPIENT", "");
-    vi.stubEnv("BUSINESS_INQUIRY_EMAIL", "");
     const fetchMock = vi.fn(async () => new Response("{}", { status: 201 }));
     vi.stubGlobal("fetch", fetchMock);
 

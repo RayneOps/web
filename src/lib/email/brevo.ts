@@ -19,7 +19,7 @@ function escapeHtml(value: string) {
 /**
  * Sends the business-inquiry notification through Brevo's transactional
  * email API. Requires BREVO_API_KEY, BREVO_SENDER_EMAIL, and
- * BUSINESS_INQUIRY_EMAIL to be configured — see ENVIRONMENT.md. Without
+ * ENQUIRY_RECIPIENT to be configured (optional) — see ENVIRONMENT.md. Without
  * them, this intentionally no-ops and reports `sent: false` rather than
  * throwing, so the API route can still return a clear response instead of
  * a 500. This integration has not been exercised against a live Brevo

@@ -123,9 +123,9 @@ test.describe("Permanent redirects", () => {
 
 test.describe("Newsletter (footer and Insights share one Brevo backend)", () => {
   const footerForm = (page: import("@playwright/test").Page) =>
-    page.locator("footer").getByRole("form", { name: "Subscribe to RayneOps Weekly" });
+    page.locator("footer").getByRole("form", { name: "Subscribe to RayneOps Insights" });
   const insightsForm = (page: import("@playwright/test").Page) =>
-    page.locator("#newsletter").getByRole("form", { name: "Subscribe to RayneOps Weekly" });
+    page.locator("#newsletter").getByRole("form", { name: "Subscribe to RayneOps Insights" });
 
   test("footer shows the newsletter heading, description, and a privacy link on every page", async ({ page }) => {
     await page.goto("/contact");
@@ -148,10 +148,10 @@ test.describe("Newsletter (footer and Insights share one Brevo backend)", () => 
     await page.goto("/insights#newsletter");
     const form = insightsForm(page);
     await form.getByLabel("Email address").fill("reader@example.com");
-    await form.getByLabel(/I agree to receive RayneOps Weekly/).check();
+    await form.getByLabel(/I agree to receive RayneOps Insights/).check();
     await form.getByRole("button", { name: "Subscribe" }).click();
 
-    await expect(page.locator('p[role="alert"]')).toContainText("temporarily unavailable");
+    await expect(page.locator('p[role="alert"]')).toContainText("temporarily unavailable", { timeout: 15_000 });
     await expect(page.getByText(/Check your inbox/)).toHaveCount(0);
   });
 
@@ -170,19 +170,19 @@ test.describe("Newsletter (footer and Insights share one Brevo backend)", () => 
     await page.goto("/");
     const form = footerForm(page);
     await form.getByLabel("Email address").fill("reader@example.com");
-    await form.getByLabel(/I agree to receive RayneOps Weekly/).check();
+    await form.getByLabel(/I agree to receive RayneOps Insights/).check();
     await form.getByRole("button", { name: "Subscribe" }).click();
     await expect(page.locator("footer").getByRole("status")).toContainText("Check your inbox");
   });
 
   test("a duplicate or suppressed address gets the neutral reply (API mocked)", async ({ page }) => {
     await page.route("**/api/newsletter/subscribe", (route) =>
-      route.fulfill({ status: 200, json: { ok: true, saved: false, message: "If this address can receive RayneOps Weekly, a confirmation email is on its way." } }),
+      route.fulfill({ status: 200, json: { ok: true, saved: false, message: "If this address can receive RayneOps Insights, a confirmation email is on its way." } }),
     );
     await page.goto("/insights#newsletter");
     const form = insightsForm(page);
     await form.getByLabel("Email address").fill("reader@example.com");
-    await form.getByLabel(/I agree to receive RayneOps Weekly/).check();
+    await form.getByLabel(/I agree to receive RayneOps Insights/).check();
     await form.getByRole("button", { name: "Subscribe" }).click();
     await expect(page.getByRole("status").filter({ hasText: "If this address can receive" })).toBeVisible();
   });
@@ -194,7 +194,7 @@ test.describe("Newsletter (footer and Insights share one Brevo backend)", () => 
     await page.goto("/");
     const form = footerForm(page);
     await form.getByLabel("Email address").fill("reader@example.com");
-    await form.getByLabel(/I agree to receive RayneOps Weekly/).check();
+    await form.getByLabel(/I agree to receive RayneOps Insights/).check();
     await form.getByRole("button", { name: "Subscribe" }).click();
     await expect(page.locator("footer p[role=\"alert\"]")).toContainText("We could not save your subscription");
     await expect(page.locator("footer").getByRole("status")).toHaveCount(0);

@@ -11,7 +11,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Insights",
   description:
-    "Writing from RayneOps on applied AI, intelligent automation, engineering, and go-to-market systems. Plus RayneOps Weekly, our newsletter.",
+    "Writing from RayneOps on applied AI, intelligent automation, engineering, and go-to-market systems. Plus RayneOps Insights, our newsletter.",
   path: "/insights",
 });
 
@@ -35,7 +35,7 @@ export default function InsightsPage() {
       <section id="newsletter" className="theme-obsidian border-t border-border bg-bg text-fg scroll-mt-24">
         <div className="container-page grid gap-12 py-20 sm:py-24 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">RayneOps Weekly</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">RayneOps Insights</p>
             <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
               Notes on applied AI, automation, and engineering
             </h2>

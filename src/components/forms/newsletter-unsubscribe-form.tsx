@@ -7,7 +7,7 @@ import { postJson } from "@/lib/http/client";
 
 import { FormStatus, fieldClass, type FormState } from "./form-status";
 
-// Every RayneOps Weekly email also carries Brevo's unsubscribe link. This form is the fallback.
+// Every RayneOps Insights email also carries Brevo's unsubscribe link. This form is the fallback.
 export function NewsletterUnsubscribeForm() {
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
@@ -30,7 +30,7 @@ export function NewsletterUnsubscribeForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4" aria-label="Unsubscribe from RayneOps Weekly">
+    <form onSubmit={onSubmit} noValidate className="space-y-4" aria-label="Unsubscribe from RayneOps Insights">
       <div aria-hidden="true" className="hidden">
         <label htmlFor="unsub-website">Website</label>
         <input id="unsub-website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />

@@ -35,7 +35,7 @@ export const footerNav: { heading: string; links: NavLink[] }[] = [
     links: [
       { label: "About RayneOps", href: "/company" },
       { label: "Insights", href: "/insights" },
-      { label: "RayneOps Weekly", href: "/insights#newsletter" },
+      { label: "RayneOps Insights", href: "/insights#newsletter" },
       { label: "Contact", href: "/contact" },
     ],
   },

@@ -12,9 +12,7 @@ export function Footer() {
           <div>
             <Logo showTagline />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-muted">
-              RayneOps builds intelligent software, autonomous AI agents, and
-              automation solutions for individuals, founders, and
-              organizations.
+              RayneOps is an AI technology company operating across go-to-market systems, intelligent automation, software products, and autonomous aerial engineering.
             </p>
           </div>
 
@@ -55,7 +53,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-border pt-8 text-sm text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; 2026 RayneOps. All rights reserved.</p>
-          <p>Engineering Intelligence. Automating Possibilities.</p>
+          <p>Engineering intelligent systems. Building what comes next.</p>
         </div>
       </div>
     </footer>

@@ -10,7 +10,7 @@ const emailField = z.string().trim().email("Enter a valid email address.").max(2
 
 export const newsletterSchema = z.object({
   email: emailField,
-  consent: z.literal(true, { message: "Please confirm you want to receive RayneOps Weekly." }),
+  consent: z.literal(true, { message: "Please confirm you want to receive RayneOps Insights." }),
   website: honeypot,
 });
 

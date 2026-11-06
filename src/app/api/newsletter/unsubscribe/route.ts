@@ -5,7 +5,7 @@ import { badRequest, clientIp, parseJson, readBodyText, tooManyRequests } from "
 import { isRateLimited } from "@/lib/rate-limit";
 import { newsletterUnsubscribeSchema } from "@/lib/validations/corporate";
 
-const UNAVAILABLE = "Unsubscribing is temporarily unavailable. Reply to any RayneOps Weekly email to be removed.";
+const UNAVAILABLE = "Unsubscribing is temporarily unavailable. Reply to any RayneOps Insights email to be removed.";
 
 export async function POST(request: Request) {
   if (await isRateLimited(clientIp(request), "newsletter-unsubscribe")) return tooManyRequests();
@@ -32,6 +32,6 @@ export async function POST(request: Request) {
   // Same reply whether or not the address was a contact.
   return NextResponse.json({
     ok: true,
-    message: "If this address was subscribed, it has been unsubscribed from RayneOps Weekly.",
+    message: "If this address was subscribed, it has been unsubscribed from RayneOps Insights.",
   });
 }

@@ -102,7 +102,6 @@ describe("sendContactNotification (Brevo transport)", () => {
     vi.stubEnv("BREVO_API_KEY", KEY);
     vi.stubEnv("BREVO_SENDER_EMAIL", "noreply@rayneops.dev");
     vi.stubEnv("ENQUIRY_RECIPIENT", "");
-    vi.stubEnv("BUSINESS_INQUIRY_EMAIL", "");
     const fetchMock = fetchReturning(201);
     vi.stubGlobal("fetch", fetchMock);
 

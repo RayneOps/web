@@ -55,7 +55,7 @@ export function Logo({
         </span>
         {showTagline ? (
           <span className="text-[11px] text-fg-muted">
-            Engineering Intelligence.
+            Engineering intelligent systems.
           </span>
         ) : null}
       </span>

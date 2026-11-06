@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy requests",
-  description: "Ask RayneOps for a copy of your data or to delete your early-access or newsletter records.",
+  description: "Ask RayneOps for a copy of your data or to delete your enquiry or RayneOps Insights information.",
   path: "/privacy/requests",
 });
 
@@ -19,7 +19,7 @@ export default function PrivacyRequestsPage() {
         <SectionHeading
           eyebrow="Your data"
           title="Privacy requests"
-          description="Ask for a copy of the information we hold about you, or ask us to delete your early-access or newsletter records. We respond within the period required by law."
+          description="Ask for a copy of the information we hold about you, or ask us to delete your enquiry or RayneOps Insights subscription information. We respond within the period required by applicable law."
         />
         <div className="app-window mt-10 rounded-2xl bg-surface p-6 sm:p-8">
           <PrivacyRequestForm />

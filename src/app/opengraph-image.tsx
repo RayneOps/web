@@ -44,7 +44,7 @@ export default function OpengraphImage() {
             maxWidth: 980,
           }}
         >
-          Engineering Intelligence. Automating Possibilities.
+          Engineering intelligent systems. Building what comes next.
         </div>
         <div style={{ marginTop: 28, fontSize: 26, color: "#9AA7BD" }}>
           Intelligent software, AI agents, and automation for individuals,

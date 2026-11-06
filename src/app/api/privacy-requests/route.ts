@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json(
-    { ok: true, sent: true, message: "Your request has been sent. We will respond within the period described in our Privacy Policy." },
+    { ok: true, sent: true, message: "Your request has been sent. We will respond within the period required by applicable law." },
     { status: 201 },
   );
 }

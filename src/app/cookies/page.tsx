@@ -25,10 +25,6 @@ export default function CookiePolicyPage() {
               <li>
                 <code>rayneops_consent</code>: stores your cookie choice so the banner does not ask again. Lasts 180 days.
               </li>
-              <li>
-                <code>rayneops_admin</code>: set only on the RayneOps administration pages after a successful sign-in. It is
-                httpOnly, lasts 8 hours, and is never set for visitors.
-              </li>
             </ul>
           </section>
 

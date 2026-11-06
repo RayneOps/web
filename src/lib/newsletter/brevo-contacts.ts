@@ -16,11 +16,41 @@ export interface NewsletterConfig {
   redirectUrl: string;
 }
 
+// Which Brevo call failed. Recorded for diagnostics only.
+export type BrevoStep = "lookup" | "double-opt-in" | "add-contact";
+
 export type SubscribeResult =
   | { kind: "pending" } // confirmation email requested from Brevo; not yet subscribed
   | { kind: "subscribed" } // added to the list without confirmation (double opt-in disabled)
   | { kind: "suppressed" } // previously unsubscribed; never re-added automatically
-  | { kind: "error"; reason: "not-configured" | "provider-error" | "network-error" };
+  | {
+      kind: "error";
+      reason: "provider-error" | "network-error";
+      step?: BrevoStep;
+      status?: number;
+      // Brevo's enumerated error code (for example "invalid_parameter"). Never the message text.
+      code?: string | null;
+    };
+
+// Brevo error codes are lowercase identifiers. Anything else is discarded, so no free text reaches logs.
+export async function brevoErrorCode(response: Response): Promise<string | null> {
+  try {
+    const body = (await response.clone().json()) as { code?: unknown };
+    return typeof body.code === "string" && /^[a-z_]{1,60}$/.test(body.code) ? body.code : null;
+  } catch {
+    return null;
+  }
+}
+
+async function failure(step: BrevoStep, response: Response) {
+  return {
+    kind: "error" as const,
+    reason: "provider-error" as const,
+    step,
+    status: response.status,
+    code: await brevoErrorCode(response),
+  };
+}
 
 // Names of the required settings that are missing or invalid. Names only, never values.
 export function newsletterConfigProblems(
@@ -64,13 +94,13 @@ async function findContact(
   email: string,
   config: NewsletterConfig,
   fetchImpl: FetchLike,
-): Promise<{ exists: false } | { exists: true; blacklisted: boolean } | { error: true }> {
+): Promise<{ exists: false } | { exists: true; blacklisted: boolean } | { error: true; response: Response }> {
   const response = await fetchImpl(`${BREVO_API}/contacts/${encodeURIComponent(email)}`, {
     method: "GET",
     headers: headers(config.apiKey),
   });
   if (response.status === 404) return { exists: false };
-  if (!response.ok) return { error: true };
+  if (!response.ok) return { error: true, response };
   const contact = (await response.json()) as { emailBlacklisted?: boolean };
   return { exists: true, blacklisted: contact.emailBlacklisted === true };
 }
@@ -85,7 +115,7 @@ export async function subscribeToNewsletter(
 ): Promise<SubscribeResult> {
   try {
     const existing = await findContact(email, config, fetchImpl);
-    if ("error" in existing) return { kind: "error", reason: "provider-error" };
+    if ("error" in existing) return failure("lookup", existing.response);
     if (existing.exists && existing.blacklisted) return { kind: "suppressed" };
 
     const attributes = { SOURCE: "website", CONSENT_AT: now.toISOString(), CONSENT_VERSION: "2026-11-05" };
@@ -102,7 +132,7 @@ export async function subscribeToNewsletter(
           attributes,
         }),
       });
-      if (!response.ok) return { kind: "error", reason: "provider-error" };
+      if (!response.ok) return failure("double-opt-in", response);
       return { kind: "pending" };
     }
 
@@ -111,7 +141,7 @@ export async function subscribeToNewsletter(
       headers: headers(config.apiKey),
       body: JSON.stringify({ email, listIds: [config.listId], attributes, updateEnabled: true }),
     });
-    if (!response.ok) return { kind: "error", reason: "provider-error" };
+    if (!response.ok) return failure("add-contact", response);
     return { kind: "subscribed" };
   } catch {
     return { kind: "error", reason: "network-error" };

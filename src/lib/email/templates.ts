@@ -18,18 +18,6 @@ ${bodyHtml}
 </body></html>`;
 }
 
-export function confirmNewsletterEmail(confirmUrl: string) {
-  const subject = `Confirm your subscription to RayneOps Weekly`;
-  const html = wrap(
-    "Confirm your subscription",
-    `<p>Please confirm you want to receive RayneOps Weekly.</p>
-<p><a href="${escapeHtml(confirmUrl)}">Confirm subscription</a></p>
-<p>If you did not request this, you can ignore this email and no subscription will be created.</p>`,
-  );
-  const text = `Confirm your subscription to RayneOps Weekly:\n${confirmUrl}\n\nIf you did not request this, ignore this email.`;
-  return { subject, html, text };
-}
-
 export function applicationReceivedEmail(input: { name: string; manageUrl: string }) {
   const subject = "Your RayneChat early-access application was received";
   const html = wrap(

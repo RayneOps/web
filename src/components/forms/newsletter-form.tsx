@@ -44,7 +44,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
   const websiteId = `${uid}-website`;
 
   return (
-    <form onSubmit={onSubmit} noValidate className={compact ? "space-y-4" : "space-y-5"} aria-label="Subscribe to RayneOps Weekly">
+    <form onSubmit={onSubmit} noValidate className={compact ? "space-y-4" : "space-y-5"} aria-label="Subscribe to RayneOps Insights">
       <div aria-hidden="true" className="hidden">
         <label htmlFor={websiteId}>Website</label>
         <input id={websiteId} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
@@ -64,7 +64,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           className={`mt-2 ${fieldClass}`}
         />
         <p id={`${emailId}-hint`} className="sr-only">
-          Enter the email address you want to receive RayneOps Weekly at.
+          Enter the email address you want to receive RayneOps Insights at.
         </p>
       </div>
       <div className="flex items-start gap-3">
@@ -76,7 +76,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           className="mt-1 h-4 w-4 accent-accent"
         />
         <label htmlFor={consentId} className="text-sm text-fg-muted">
-          I agree to receive RayneOps Weekly by email. I can unsubscribe at any time. See the{" "}
+          I agree to receive RayneOps Insights by email. I can unsubscribe at any time. See the{" "}
           <a href="/privacy" className="text-accent underline underline-offset-2">
             Privacy Policy
           </a>

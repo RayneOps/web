@@ -44,7 +44,6 @@ Any non-`https` value is ignored.
 | `BREVO_SENDER_EMAIL` | Yes | none | Sender address verified in Brevo |
 | `BREVO_SENDER_NAME` | Optional | `RayneOps` | Sender display name |
 | `ENQUIRY_RECIPIENT` | Optional | `rayneops.hq@gmail.com` | Inbox for project enquiries, general contact, and privacy requests |
-| `BUSINESS_INQUIRY_EMAIL` | Optional | none | Second fallback for the recipient |
 
 Enquiry notifications are addressed to the recipient and carry the enquirer's address as reply-to. Enquiry submitters are never added to Brevo contacts or marketing lists.
 
@@ -56,7 +55,7 @@ Without `BREVO_API_KEY` and `BREVO_SENDER_EMAIL`, enquiry and privacy forms repo
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `BREVO_NEWSLETTER_LIST_ID` | Yes | none | Numeric id of the Brevo list that holds RayneOps Weekly subscribers |
+| `BREVO_NEWSLETTER_LIST_ID` | Yes | none | Numeric id of the Brevo list that holds RayneOps Insights subscribers |
 | `NEWSLETTER_DOUBLE_OPT_IN` | Optional | on (any value except `false`) | Confirmation email before a subscription is active. Set `false` only with counsel's agreement |
 | `BREVO_DOUBLE_OPTIN_TEMPLATE_ID` | Yes while double opt-in is on | none | Numeric id of the Brevo double opt-in template. Must contain Brevo's double opt-in confirmation link |
 | `BREVO_DOUBLE_OPTIN_REDIRECT_URL` | Optional | `https://rayneops.dev/insights` | Where Brevo sends subscribers after they confirm |
@@ -65,10 +64,16 @@ Without the list id, or without the template id while double opt-in is on, subsc
 
 ### Brevo account setup (manual, before live use)
 
-1. Create the list for RayneOps Weekly and note its id.
-2. Create the contact attributes the site writes: `SOURCE` (text), `CONSENT_AT` (text), `CONSENT_VERSION` (text). Without them, Brevo may reject the contact.
-3. Create the double opt-in template and note its id. Follow Brevo's documentation for the confirmation link placeholder.
-4. Verify the sender domain or address used by `BREVO_SENDER_EMAIL`.
+Verified against Brevo's contact API reference (create contact, get contact, update contact, create double opt-in contact):
+
+1. The list for RayneOps Insights exists, and its numeric id is `BREVO_NEWSLETTER_LIST_ID` (3).
+2. Three contact attributes exist with these exact names. The API reference says attributes sent with a contact **must already exist** in the account:
+   - `SOURCE`: text. The site sends `"website"`.
+   - `CONSENT_AT`: text. The site sends an ISO 8601 timestamp string. Brevo's reference does not state whether a Date-type attribute accepts it, so create it as text.
+   - `CONSENT_VERSION`: text. The site sends `"2026-11-05"`.
+   The site sends only string values. Brevo's reference says values that do not match an attribute's type are ignored on create and update, but it does not state this for the double opt-in endpoint.
+3. The double opt-in template exists, is of the double opt-in type, and its id is `BREVO_DOUBLE_OPTIN_TEMPLATE_ID`. **Not verified from the reference:** whether the template must be of a particular type, and which placeholder the confirmation link must use. Check this in the template editor in Brevo.
+4. The sender in `BREVO_SENDER_EMAIL` is verified in Brevo.
 
 ### Unsubscribe behaviour
 
@@ -78,7 +83,21 @@ Without the list id, or without the template id while double opt-in is on, subsc
 
 ## Storage
 
-Supabase has been removed from the corporate website. Its only remaining role is holding subscription and early-access records that were collected earlier. Those records are not read or changed by the site. They are preserved pending a verified migration into Brevo. No variable is needed.
+Supabase has been removed from the corporate website. Legacy subscription and early-access records remain in a separate database. The site does not read them. They are preserved pending a verified migration. No variable is needed.
+
+## Recipient variable
+
+Enquiries, general contact, and privacy requests are sent to `ENQUIRY_RECIPIENT`. If it is unset, the default is `rayneops.hq@gmail.com`.
+
+`CONTACT_RECIPIENT_EMAIL` is **not used** by the code. It has no effect and can be deleted from Vercel. `BUSINESS_INQUIRY_EMAIL` is no longer read either.
+
+## Diagnosing a failed subscription
+
+When Brevo rejects a subscription, the server logs one line with the failing step, the HTTP status, and Brevo's error code. It never logs the address, the API key, or Brevo's message text:
+
+`[newsletter] Brevo <lookup | double-opt-in | add-contact> failed: status <n>, code <code>, reason provider-error`
+
+Read the Vercel function logs for `/api/newsletter/subscribe`. Missing configuration is logged as `[newsletter] Not configured. Missing or invalid: <names>`.
 
 ## Rate limiting (Upstash, recommended in production)
 

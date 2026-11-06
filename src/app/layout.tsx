@@ -23,7 +23,7 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const DEFAULT_TITLE = "RayneOps — Engineering Intelligence. Automating Possibilities.";
+const DEFAULT_TITLE = "RayneOps — Engineering intelligent systems. Building what comes next.";
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),

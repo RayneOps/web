@@ -93,13 +93,35 @@ describe("subscribeToNewsletter", () => {
     expect(JSON.parse(String(post[1].body)).updateEnabled).toBe(true);
   });
 
-  it("reports a provider error without claiming success", async () => {
+  it("reports a provider error without claiming success, with step, status and code only", async () => {
     const fetchMock = brevo({
       "GET /v3/contacts/ada%40example.com": { status: 404 },
-      "POST /v3/contacts/doubleOptinConfirmation": { status: 400 },
+      "POST /v3/contacts/doubleOptinConfirmation": {
+        status: 400,
+        body: { code: "invalid_parameter", message: "Attribute CONSENT_AT does not exist for ada@example.com" },
+      },
     });
     const result = await subscribeToNewsletter("ada@example.com", config, NOW, fetchMock);
-    expect(result).toEqual({ kind: "error", reason: "provider-error" });
+    expect(result).toEqual({ kind: "error", reason: "provider-error", step: "double-opt-in", status: 400, code: "invalid_parameter" });
+    expect(JSON.stringify(result)).not.toContain("ada@example.com");
+    expect(JSON.stringify(result)).not.toContain("does not exist");
+  });
+
+  it("discards anything that is not a plain Brevo error code", async () => {
+    const fetchMock = brevo({
+      "GET /v3/contacts/ada%40example.com": { status: 404 },
+      "POST /v3/contacts/doubleOptinConfirmation": { status: 500, body: { code: "ada@example.com leaked" } },
+    });
+    const result = await subscribeToNewsletter("ada@example.com", config, NOW, fetchMock);
+    expect(result).toMatchObject({ kind: "error", step: "double-opt-in", status: 500, code: null });
+  });
+
+  it("names the lookup step when Brevo rejects the key", async () => {
+    const fetchMock = brevo({
+      "GET /v3/contacts/ada%40example.com": { status: 401, body: { code: "unauthorized", message: "Key not found" } },
+    });
+    const result = await subscribeToNewsletter("ada@example.com", config, NOW, fetchMock);
+    expect(result).toEqual({ kind: "error", reason: "provider-error", step: "lookup", status: 401, code: "unauthorized" });
   });
 
   it("reports a network failure as an error", async () => {
