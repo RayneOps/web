@@ -1,38 +1,24 @@
-# Design system (V3)
+# Design system
 
-The visual specification is `BRAND_GUIDELINES.md`. This file records how the system is applied across the public pages and what was verified.
+The visual specification is `BRAND_GUIDELINES.md`. This file records how it is applied.
 
 ## Source of truth
 
-- Tokens: `src/app/globals.css`. Colour, radius, elevation, and motion are CSS custom properties. Components use semantic utilities (`bg-surface`, `text-fg-muted`, `border-border`).
-- Dark sections: the `theme-obsidian` class redeclares the dark tokens for one subtree.
-- Layered surfaces: `.app-window` for panels; `.glass` for overlays only.
-- Motion: `--ease-soft` at 150 to 240 ms. A global `prefers-reduced-motion` rule overrides it.
-
-## Surfaces
-
-| Surface | Treatment | Status |
-|---|---|---|
-| Corporate pages | Light-first, obsidian feature bands, one `<h1>` per page | Implemented and audited |
-| Aeryn Systems (`/aeryn`) | Obsidian hero with a faint grid, research cards labelled with real status, long-term objectives in dashed cards, no product renders | Implemented and audited |
-| ForgeMind (`/aeryn/forgemind`) | Shared venture template with status note | Implemented and audited |
-| GTM (`/gtm`) | Structured offering page; platform described as under development, no signup | Implemented and audited |
-
-Hub and store surfaces from earlier passes have been retired and are not part of the system.
+- Tokens: `src/app/globals.css`. Components use semantic utilities such as `bg-surface`, `text-fg-muted` and `text-accent`.
+- The page theme is light. Dark sections use the `theme-obsidian` class, which redeclares the dark tokens for one subtree.
+- `human-*` tokens mark where a person stays in control, in diagrams and safeguards.
+- `text-accent-text` is the accent for small text on tinted surfaces.
 
 ## Components
 
-Button (primary, secondary; sm, md, lg), StatusBadge (all statuses), SectionHeading (`level` prop for the page title), CtaSection, FaqAccordion, Breadcrumbs (with `BreadcrumbList` JSON-LD), CookieBanner, product and service cards, venture detail template, enquiry and contact forms.
+`Button`, `Section`, `SectionHeading`, `PageHero`, `CtaSection`, `FaqAccordion`, `IllustrativeBadge`, `Breadcrumbs`, `WorkflowDiagram`, `HeroDiagram`, `GtmSystemMap`.
 
-## Accessibility (verified)
+Workflow diagrams are ordered lists, so they read correctly with assistive technology. They run vertically on small screens and horizontally from the `lg` breakpoint, and are always labelled illustrative.
 
-- `npm run audit:visual` runs axe WCAG 2A/AA on 14 pages at 375, 768, and 1440 px. The last run reported zero violations and zero overflow.
-- Keyboard focus rings are visible on primary navigation links. The skip link is first in the DOM.
-- Every form control on the contact page has a label. Enquiry errors are announced in an alert region.
-- The mobile menu is a labelled dialog with a labelled close control. Its trigger announces `aria-expanded`.
-- Status is conveyed by text, not colour alone.
+## Motion
 
-## Known gaps
+`.reveal` uses scroll-driven animation with no JavaScript. `.draw-path` draws hero connectors once. Both are disabled under `prefers-reduced-motion`.
 
-- No visual baseline comparison beyond the screenshot captures.
-- Lighthouse performance has not been measured.
+## Accessibility
+
+`e2e/a11y-responsive.spec.ts` runs axe WCAG A/AA checks and a horizontal-overflow check on every page at 375, 768 and 1440 px, and covers keyboard focus and the mobile menu.

@@ -1,55 +1,29 @@
 import type { Metadata } from "next";
 
-import { SITE_NAME, absoluteUrl } from "@/lib/config/site";
+import { SITE_NAME, absoluteUrl, isIndexableDeployment } from "@/lib/config/site";
 
 interface PageMetadataInput {
   title: string;
   description: string;
   path: string;
-  image?: string;
-  imageAlt?: string;
-  noindex?: boolean;
-  type?: "website" | "article";
+  /** Use the title exactly as written, without the "| RayneOps" suffix. */
+  absoluteTitle?: boolean;
 }
 
 // Canonical URLs are always absolute, built from NEXT_PUBLIC_SITE_URL and the route path.
-export function buildPageMetadata({
-  title,
-  description,
-  path,
-  image,
-  imageAlt,
-  noindex = false,
-  type = "website",
-}: PageMetadataInput): Metadata {
+export function buildPageMetadata({ title, description, path, absoluteTitle = false }: PageMetadataInput): Metadata {
   const url = absoluteUrl(path);
-  // Next merges openGraph shallowly, so every page sets the site image explicitly.
-  const images = [{ url: absoluteUrl(image ?? "/opengraph-image"), alt: imageAlt ?? title }];
-
+  const image = { url: absoluteUrl("/opengraph-image"), width: 1200, height: 630, alt: `${SITE_NAME}: ${title}` };
+  const socialTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
   const verification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: url },
-    robots: noindex
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
-    openGraph: {
-      type,
-      url,
-      siteName: SITE_NAME,
-      title,
-      description,
-      locale: "en_US",
-      images,
-    },
-    twitter: {
-      card: images ? "summary_large_image" : "summary",
-      title,
-      description,
-      images: images?.map((image) => image.url),
-    },
+    robots: isIndexableDeployment() ? { index: true, follow: true } : { index: false, follow: false },
+    openGraph: { type: "website", url, siteName: SITE_NAME, title: socialTitle, description, locale: "en_US", images: [image] },
+    twitter: { card: "summary_large_image", title: socialTitle, description, images: [image.url] },
     ...(verification ? { verification: { google: verification } } : {}),
   };
 }

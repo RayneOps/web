@@ -1,16 +1,21 @@
+/**
+ * Brevo transactional email (POST /v3/smtp/email). This module never creates or updates Brevo contacts
+ * and never touches lists. Message content is never logged.
+ */
 export const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 
+type Env = Record<string, string | undefined>;
+
 export interface TransactionalEmail {
-  to: string;
+  to: { email: string; name?: string };
   subject: string;
   html: string;
   text: string;
-  replyTo?: string;
+  replyTo?: { email: string; name?: string };
+  tags?: string[];
 }
 
-export type EmailResult =
-  | { sent: true }
-  | { sent: false; reason: "not-configured" | "provider-error" | "network-error" };
+export type EmailResult = { sent: true } | { sent: false; reason: "provider-error" | "network-error" };
 
 export interface EmailConfig {
   apiKey: string;
@@ -18,7 +23,7 @@ export interface EmailConfig {
   senderName: string;
 }
 
-export function readEmailConfig(env: Record<string, string | undefined> = process.env): EmailConfig | null {
+export function readEmailConfig(env: Env = process.env): EmailConfig | null {
   const apiKey = env.BREVO_API_KEY?.trim();
   const senderEmail = env.BREVO_SENDER_EMAIL?.trim();
   if (!apiKey || !senderEmail) return null;
@@ -27,12 +32,10 @@ export function readEmailConfig(env: Record<string, string | undefined> = proces
 
 export async function sendTransactionalEmail(
   message: TransactionalEmail,
-  options: { config?: EmailConfig | null; fetchImpl?: typeof fetch } = {},
+  options: { config: EmailConfig; fetchImpl?: typeof fetch },
 ): Promise<EmailResult> {
-  const config = options.config === undefined ? readEmailConfig() : options.config;
-  if (!config) return { sent: false, reason: "not-configured" };
-
   const fetchImpl = options.fetchImpl ?? fetch;
+  const { config } = options;
   try {
     const response = await fetchImpl(BREVO_ENDPOINT, {
       method: "POST",
@@ -43,12 +46,14 @@ export async function sendTransactionalEmail(
       },
       body: JSON.stringify({
         sender: { email: config.senderEmail, name: config.senderName },
-        to: [{ email: message.to }],
-        ...(message.replyTo ? { replyTo: { email: message.replyTo } } : {}),
+        to: [message.to],
+        ...(message.replyTo ? { replyTo: message.replyTo } : {}),
         subject: message.subject,
         htmlContent: message.html,
         textContent: message.text,
+        ...(message.tags?.length ? { tags: message.tags } : {}),
       }),
+      signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return { sent: false, reason: "provider-error" };
     return { sent: true };

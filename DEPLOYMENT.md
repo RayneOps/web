@@ -1,74 +1,44 @@
-# Deployment
+# Deployment and domain migration
 
-This is a Next.js 16 application for **Vercel**. It needs a Node.js runtime for the proxy (retired-route 410s and unknown-slug 404s), route handlers, and server-rendered metadata.
+Keep `gtm.rayneops.dev` and `solutions.rayneops.dev` running until each step below is verified.
 
-Nothing has been deployed. Do not deploy, change DNS, or change production data without explicit authorization.
+## 1. Before deploying
 
-## Architecture at deploy time
+1. In the `rayneops.dev` Vercel project, set the production variables in `ENVIRONMENT.md`. Add `RATE_LIMIT_HMAC_SECRET` before the deployment, or every enquiry returns 503.
+2. Confirm the Brevo sender is verified, and check SPF, DKIM and DMARC.
+3. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e`.
 
-- One origin: `https://rayneops.dev`. Hub and store subdomains are discontinued and must not be created.
-- Project enquiries, general contact, and privacy requests: Brevo transactional email to `ENQUIRY_RECIPIENT` (default `rayneops.hq@gmail.com`). Enquiry submitters are not added to any list.
-- Newsletter: Brevo Contacts with double opt-in, duplicate handling, and suppression. Campaign sending is not enabled.
-- Rate limiting: Upstash Redis (recommended), otherwise in memory.
-- No database and no admin dashboard. The RayneChat, Command, and Developer Hub features are discontinued.
+## 2. Preview
 
-## Vercel setup
+Deploy a preview and confirm that it sends `X-Robots-Tag: noindex, nofollow` and that `robots.txt` disallows everything.
 
-1. Import the repository in Vercel. Use the repository root and the default build command (`next build`).
-2. Add environment variables under **Settings → Environment Variables**, separately for Production and Preview. Values come from the owner's accounts. Claude does not need access to them.
-3. For Production set `NEXT_PUBLIC_SITE_URL=https://rayneops.dev`. Preview deployments may use their own origin.
-4. Deploy from the dashboard or CLI, only after authorization.
+## 3. Production on rayneops.dev
 
-The full variable list is in `ENVIRONMENT.md`.
+1. Deploy to production.
+2. Submit one real enquiry with an address you control. Confirm the notification reaches the inbox and the acknowledgement arrives.
+3. Confirm retired paths such as `/products` return 410, and `/solutions` and `/privacy` redirect.
+4. Check the sitemap and canonical URLs, then submit the sitemap in Search Console and Bing Webmaster Tools.
+5. Validate the live pages with Google's Rich Results Test and the Schema.org validator.
 
-## Brevo setup (manual, before live use)
+## 4. Move the subdomains
 
-- Create the RayneOps Weekly list and set `BREVO_NEWSLETTER_LIST_ID`.
-- Create contact attributes `SOURCE`, `CONSENT_AT`, and `CONSENT_VERSION`.
-- Create the double opt-in template and set `BREVO_DOUBLE_OPTIN_TEMPLATE_ID`.
-- Verify the sender used by `BREVO_SENDER_EMAIL`.
+Do this soon after step 3: until it is done, the footers of the old GTM and Solutions sites link to pages that now redirect or return 410.
 
-## Before launch
+1. At a quiet time, remove `gtm.rayneops.dev` from its Vercel project and add it to the `rayneops.dev` project. Follow the DNS record Vercel shows, if it asks for one.
+2. Check every old GTM URL returns 308 to the expected page.
+3. Repeat for `solutions.rayneops.dev`.
+4. If those subdomains are verified in Search Console, use the Change of Address tool. Bing has an equivalent site-move tool.
 
-1. Set `NEXT_PUBLIC_SITE_URL=https://rayneops.dev` for Production, then confirm the build log has no `[site-url]` warning.
-2. Set `BREVO_API_KEY` and `BREVO_SENDER_EMAIL`. **Revoke the Brevo API key that was written into `.env.example` earlier and issue a new one.** The old value must be treated as exposed.
-3. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
-4. Remove variables for discontinued features (listed in `ENVIRONMENT.md`).
-5. Complete legal review of `/privacy`, `/cookies`, and `/terms`.
-6. Confirm the hosting platform runs Next.js proxy rules.
+Rollback: move the domain back to its original project, which is still deployed.
 
-## Verify after deploy
+## 5. Retire the old deployments
 
-1. `GET /` returns 200 with canonical `https://rayneops.dev`.
-2. `GET /sitemap.xml` lists only `https://rayneops.dev/...` URLs.
-3. `GET /products/venturepilot` returns 410. `GET /products/aeryn-systems` returns 308 to `/aeryn`.
-4. `GET /products/not-a-real-product` and `GET /admin` return 404.
-5. One enquiry to rayneops.hq@gmail.com arrives, then the test message is deleted. (Requires authorization.)
-6. Subscribe one address you control, confirm the double opt-in email, then unsubscribe. (Requires authorization.)
+1. Monitor for 30 to 90 days.
+2. Pause the standalone GTM and Solutions Vercel projects. Do not delete them during this period.
+3. Archive their GitHub repositories as read-only. This preserves their history.
+4. Keep the DNS records and redirects for at least 12 months.
+5. Remove the unused variables listed in `ENVIRONMENT.md`.
 
-## Known limitations
+## Upstash and Brevo
 
-- Brevo has not been exercised against a live account. The contact attributes and double opt-in template must exist before the first live subscription.
-- Subscribers and suppressions collected before this change are still in the earlier database and are **not** in Brevo. Migrate the suppression list before promoting the newsletter form, so an unsubscribed address cannot be re-added.
-- No hosted form provider is integrated.
-- The admin dashboard has been removed. Subscriber records are managed in Brevo.
-- Lighthouse results are lab data only. No field Core Web Vitals exist yet.
-- Search Console verification has not been performed.
-
-## Rollback
-
-Redeploy the previous Vercel deployment from the dashboard. The site holds no database state of its own.
-
-## Launch checklist
-
-**Automated checks** (see `PRELAUNCH_AUDIT.md` for results): typecheck, lint, unit tests, production build, E2E, accessibility and interaction audit, route status, SEO, and Lighthouse lab runs.
-
-**External configuration (owner)**: Vercel variables above; Brevo list, attributes, template, and sender; Upstash; Vercel project connected to the repository.
-
-**Legal review (owner and counsel)**: Privacy Policy, Cookie Policy, Terms of Service; retention periods; whether double opt-in must stay on.
-
-**Live integration testing (requires authorization)**: one enquiry to rayneops.hq@gmail.com, one newsletter confirmation to an owner-controlled address, one unsubscribe, one rate-limit trip.
-
-**Deployment (requires authorization)**: commit the working tree, deploy the build, and make no DNS change until the hosting plan is approved.
-
-**Post-deployment monitoring**: confirm canonicals and sitemap on `rayneops.dev`; confirm the 410 and 308 responses; verify the domain in Search Console and submit the sitemap; review field Core Web Vitals once traffic exists; watch the logs for `[site-url]` and `[rate-limit]` warnings.
+No Upstash data needs to be migrated. Rate-limit records are short-lived, and this site uses its own key prefix. No change to Brevo contacts or lists is needed.

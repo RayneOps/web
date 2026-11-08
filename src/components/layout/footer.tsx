@@ -1,33 +1,41 @@
 import Link from "next/link";
 
-import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Logo } from "@/components/marketing/logo";
+import { BUSINESS_EMAIL, CORE_MESSAGE, POSITIONING, WHATSAPP_DISPLAY, WHATSAPP_URL } from "@/lib/config/site";
 import { footerNav } from "@/lib/data/nav";
+
+const linkClass = "text-sm text-fg-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-fg";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border">
-      <div className="container-page py-16">
-        <div className="grid gap-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <footer className="border-t border-border bg-surface">
+      <div className="container-page py-14">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_0.8fr_0.8fr]">
           <div>
-            <Logo showTagline />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-muted">
-              RayneOps is an AI technology company operating across go-to-market systems, intelligent automation, software products, and autonomous aerial engineering.
-            </p>
+            <Logo />
+            <p className="mt-4 font-display text-base font-medium text-fg">{CORE_MESSAGE}</p>
+            <p className="mt-2 text-sm text-fg-muted">{POSITIONING}</p>
+            <ul className="mt-5 space-y-2">
+              <li>
+                <a href={`mailto:${BUSINESS_EMAIL}`} className={linkClass}>
+                  {BUSINESS_EMAIL}
+                </a>
+              </li>
+              <li>
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  WhatsApp {WHATSAPP_DISPLAY}
+                </a>
+              </li>
+            </ul>
           </div>
 
           {footerNav.map((column) => (
             <div key={column.heading}>
-              <h3 className="text-sm font-semibold text-fg">
-                {column.heading}
-              </h3>
+              <h2 className="text-sm font-semibold text-fg">{column.heading}</h2>
               <ul className="mt-4 space-y-3">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-fg-muted transition-colors hover:text-fg"
-                    >
+                    <Link href={link.href} className={linkClass}>
                       {link.label}
                     </Link>
                   </li>
@@ -37,24 +45,7 @@ export function Footer() {
           ))}
         </div>
 
-        <section aria-labelledby="footer-newsletter-heading" className="mt-12 grid gap-8 border-t border-border pt-10 md:grid-cols-2 md:items-start">
-          <div>
-            <h3 id="footer-newsletter-heading" className="text-sm font-semibold text-fg">
-              Get RayneOps Insights
-            </h3>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-fg-muted">
-              Updates on AI, automation, go-to-market systems, software and engineering.
-            </p>
-          </div>
-          <div className="max-w-md">
-            <NewsletterForm compact />
-          </div>
-        </section>
-
-        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-8 text-sm text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; 2026 RayneOps. All rights reserved.</p>
-          <p>Engineering intelligent systems. Building what comes next.</p>
-        </div>
+        <p className="mt-12 border-t border-border pt-8 text-sm text-fg-subtle">&copy; 2026 RayneOps. All rights reserved.</p>
       </div>
     </footer>
   );

@@ -4,22 +4,17 @@ import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbSchema } from "@/lib/seo/schema";
 
-export function Breadcrumbs({
-  items,
-}: {
-  items: { label: string; href?: string }[];
-}) {
+/** The last item is the current page. */
+export function Breadcrumbs({ items }: { items: { label: string; href: string }[] }) {
   return (
     <>
       <JsonLd data={breadcrumbSchema(items)} />
-      <nav aria-label="Breadcrumb" className="container-page pt-8">
+      <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-1.5 text-sm text-fg-muted">
           {items.map((item, index) => (
-            <li key={`${index}-${item.label}`} className="flex items-center gap-1.5">
-              {index > 0 ? (
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : null}
-              {item.href ? (
+            <li key={item.href} className="flex items-center gap-1.5">
+              {index > 0 ? <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /> : null}
+              {index < items.length - 1 ? (
                 <Link href={item.href} className="hover:text-fg">
                   {item.label}
                 </Link>

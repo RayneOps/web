@@ -1,21 +1,6 @@
-import { NextResponse } from "next/server";
+import { MAX_BODY_KILOBYTES } from "@/lib/config/legal";
 
-export const MAX_JSON_BYTES = 16 * 1024;
-
-export function serviceUnavailable(message = "This service is temporarily unavailable. Please try again later.") {
-  return NextResponse.json({ ok: false, code: "service_unavailable", message }, { status: 503 });
-}
-
-export function badRequest(message: string, fieldErrors?: Record<string, string[] | undefined>) {
-  return NextResponse.json({ ok: false, code: "invalid_request", message, fieldErrors }, { status: 400 });
-}
-
-export function tooManyRequests() {
-  return NextResponse.json(
-    { ok: false, code: "rate_limited", message: "Too many requests. Please try again later." },
-    { status: 429 },
-  );
-}
+export const MAX_JSON_BYTES = MAX_BODY_KILOBYTES * 1024;
 
 export function clientIp(request: Request): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -23,8 +8,29 @@ export function clientIp(request: Request): string {
   return request.headers.get("x-real-ip") ?? "unknown";
 }
 
-// Reads a bounded JSON body as text so integration routes can verify a signature over the exact bytes.
-export async function readBodyText(request: Request): Promise<{ ok: true; text: string } | { ok: false }> {
+/**
+ * Rejects browser POSTs from other origins (cross-site form abuse). Requests without an Origin header
+ * (server-to-server tools) pass here and still face validation and rate limits.
+ */
+export function isCrossOrigin(request: Request): boolean {
+  if (request.headers.get("sec-fetch-site") === "cross-site") return true;
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!host) return true;
+  try {
+    return new URL(origin).host !== host;
+  } catch {
+    return true;
+  }
+}
+
+export function isJsonRequest(request: Request): boolean {
+  return (request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json");
+}
+
+/** Reads a bounded body as text. Oversized bodies are rejected before parsing. */
+export async function readBoundedText(request: Request): Promise<{ ok: true; text: string } | { ok: false }> {
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > MAX_JSON_BYTES) return { ok: false };
   const text = await request.text();

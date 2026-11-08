@@ -3,13 +3,13 @@ export interface NavLink {
   href: string;
 }
 
+export const PRIMARY_CTA = { label: "Discuss your project", href: "/contact" } as const;
+
 export const primaryNav: NavLink[] = [
-  { label: "Solutions", href: "/solutions" },
-  { label: "GTM", href: "/gtm" },
-  { label: "Products", href: "/products" },
-  { label: "Aeryn Systems", href: "/aeryn" },
-  { label: "Insights", href: "/insights" },
-  { label: "Company", href: "/company" },
+  { label: "AI & Automation", href: "/ai-automation" },
+  { label: "GTM Engineering", href: "/gtm-engineering" },
+  { label: "How We Work", href: "/how-we-work" },
+  { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -17,35 +17,28 @@ export const footerNav: { heading: string; links: NavLink[] }[] = [
   {
     heading: "Services",
     links: [
-      { label: "AI Automation", href: "/solutions" },
-      { label: "GTM Systems", href: "/gtm" },
-      { label: "Discuss a project", href: "/contact#project-enquiry" },
-    ],
-  },
-  {
-    heading: "Products & ventures",
-    links: [
-      { label: "OpenOrbit", href: "/products/openorbit" },
-      { label: "Aeryn Systems", href: "/aeryn" },
-      { label: "ForgeMind", href: "/aeryn/forgemind" },
+      { label: "AI agents", href: "/ai-automation#ai-agents" },
+      { label: "Customer enquiry automation", href: "/ai-automation#customer-enquiry-automation" },
+      { label: "Business process automation", href: "/ai-automation#business-process-automation" },
+      { label: "GTM engineering", href: "/gtm-engineering" },
+      { label: "Managed GTM operations", href: "/gtm-engineering#managed-gtm-operations" },
     ],
   },
   {
     heading: "Company",
     links: [
-      { label: "About RayneOps", href: "/company" },
-      { label: "Insights", href: "/insights" },
-      { label: "RayneOps Insights", href: "/insights#newsletter" },
+      { label: "How We Work", href: "/how-we-work" },
+      { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
     ],
   },
   {
     heading: "Legal",
     links: [
-      { label: "Privacy Policy", href: "/privacy" },
-      { label: "Cookie Policy", href: "/cookies" },
-      { label: "Terms of Service", href: "/terms" },
-      { label: "Privacy requests", href: "/privacy/requests" },
+      { label: "Privacy", href: "/legal#privacy" },
+      { label: "Terms", href: "/legal#terms" },
+      { label: "Cookies", href: "/legal#cookies" },
+      { label: "Data requests", href: "/legal#data-requests" },
     ],
   },
 ];

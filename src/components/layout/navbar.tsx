@@ -1,38 +1,26 @@
 import Link from "next/link";
 
+import { MobileNav } from "@/components/layout/mobile-nav";
+import { NavLinks } from "@/components/layout/nav-links";
 import { Logo } from "@/components/marketing/logo";
 import { Button } from "@/components/ui/button";
-import { primaryNav } from "@/lib/data/nav";
-import { MobileNav } from "@/components/layout/mobile-nav";
-import { ThemeSwitcher } from "@/components/layout/theme-switcher";
+import { PRIMARY_CTA } from "@/lib/data/nav";
 
 export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
-      <div className="container-page flex h-16 items-center justify-between">
+      <div className="container-page flex h-16 items-center justify-between gap-3">
         <Link href="/" aria-label="RayneOps home">
-          <Logo />
+          <Logo wordmarkClassName="max-[399px]:hidden" />
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
-            {primaryNav.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="text-sm font-medium text-fg-muted transition-colors hover:text-fg"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <NavLinks />
         </nav>
 
         <div className="flex items-center gap-3">
-          <ThemeSwitcher className="hidden sm:flex" />
-          <Button href="/contact" size="sm" className="hidden sm:inline-flex">
-            Work With Us
+          <Button href={PRIMARY_CTA.href} size="sm">
+            {PRIMARY_CTA.label}
           </Button>
           <MobileNav />
         </div>

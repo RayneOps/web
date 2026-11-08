@@ -2,110 +2,52 @@
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components, Turbopack), React 19, TypeScript strict mode. Tailwind CSS v4 with tokens in `src/app/globals.css`. Zod validation on every public input. Brevo for transactional email and newsletter contacts. Upstash Redis for shared rate limits, with an in-memory fallback. Vitest for unit tests; Playwright for E2E and audits. Hosted on Vercel.
+Next.js 16 (App Router, Cache Components, Turbopack), React 19, TypeScript strict mode, Tailwind CSS v4 with tokens in `src/app/globals.css`, Zod on every public input. Brevo for transactional email. Upstash Redis for rate limiting. Vitest and Playwright. Hosted on Vercel.
 
-There is no database, no admin dashboard, and no authenticated area.
+There is no database, no user accounts and no authenticated area. All seven pages are statically prerendered.
 
 ## Routes
 
 | Route | Purpose |
 |---|---|
-| `/` | Positioning, two commercial capabilities, how we work, OpenOrbit, Aeryn, insights, contact CTA |
-| `/solutions` | AI Automation overview, six offerings, process, FAQ |
-| `/solutions/customer-enquiry-automation` | Customer Enquiry & Communication Automation |
-| `/solutions/ai-agents-task-automation` | AI Agents & Task Automation |
-| `/solutions/business-integrations` | Business Systems Integration |
-| `/solutions/document-knowledge-automation` | Document & Knowledge Automation |
-| `/solutions/digital-workplace` | Digital Workplace Solutions |
-| `/solutions/custom-ai-systems` | Custom AI Systems |
-| `/gtm` | GTM Systems & Services (separate offering) |
-| `/products` | Active product (OpenOrbit) and the Aeryn venture listing |
-| `/products/openorbit` | OpenOrbit detail |
-| `/aeryn` | Aeryn Systems, by RayneOps |
-| `/aeryn/forgemind` | ForgeMind, Aeryn's software initiative |
-| `/insights`, `/insights/[slug]` | Articles and RayneOps Weekly signup and unsubscribe |
-| `/company` | Company page |
-| `/contact` | Project enquiry (`#project-enquiry`) and general contact |
-| `/privacy`, `/privacy/requests`, `/cookies`, `/terms` | Legal and privacy |
+| `/` | What RayneOps does, who it helps, example workflows, process, safeguards, FAQ |
+| `/ai-automation` | Six agentic AI and automation offerings, each with a workflow diagram |
+| `/gtm-engineering` | GTM offerings, managed GTM operations, illustrative examples |
+| `/how-we-work` | The six-stage engagement process |
+| `/about` | Company, approach, principles |
+| `/contact` | Enquiry form, direct email and WhatsApp |
+| `/legal` | `#privacy`, `#terms`, `#cookies`, `#data-requests` |
+| `POST /api/enquiry` | The one enquiry endpoint |
 
-**API routes**
+`src/lib/data/routes.ts` is the list of public pages, read by the sitemap and the E2E suite.
 
-| Route | Purpose | Unconfigured |
-|---|---|---|
-| `POST /api/enquiries` | Project enquiry to the HQ inbox | 503 with direct-email fallback |
-| `POST /api/contact` | General contact to the HQ inbox | 502 with direct-email fallback |
-| `POST /api/privacy-requests` | Privacy request to the HQ inbox | 503 with direct-email fallback |
-| `POST /api/newsletter/subscribe` | Brevo Contacts subscription with double opt-in | 503 |
-| `POST /api/newsletter/unsubscribe` | Blacklists an address in Brevo | 503 |
+## Enquiry system
 
-Success is reported only after Brevo accepts the request.
+`src/app/api/enquiry/route.ts` runs, in order: content type, cross-origin check, per-IP rate limit, bounded body (16 KB), JSON parse, then `processEnquiry` in `src/lib/enquiry/process.ts`: validation, honeypot and fill-time checks, email configuration, duplicate check, notification, acknowledgement.
 
-## Redirects (permanent, 308)
+- Success is reported only after Brevo accepts the notification. A failed acknowledgement never changes the result.
+- `src/lib/rate-limit.ts` replaces every identifier with an HMAC-SHA256 before storage. Keys start with `rayneops:site:`.
+- **Fail closed.** In production, if Upstash or `RATE_LIMIT_HMAC_SECRET` is missing, or Redis errors or times out, the endpoint answers 503 with the direct email address and sends nothing. The in-memory limiter can never run on Vercel Production.
+- The acknowledgement contains no free text from the form, and is limited to one per recipient per 10 minutes.
+- `src/lib/data/service-interests.ts` is the single service-interest taxonomy.
 
-| From | To | Basis |
-|---|---|---|
-| `/products/aeryn-systems` | `/aeryn` | Owner-approved |
-| `/products/forgemind` | `/aeryn/forgemind` | Owner-approved |
-| `/solutions/ai-agents-agentic-systems` | `/solutions/ai-agents-task-automation` | Owner-approved equivalent offering |
-| `/solutions/ai-chatbots-customer-support` | `/solutions/customer-enquiry-automation` | Owner-approved equivalent offering |
+## Brevo
 
-Each redirect resolves in one hop.
+`src/lib/email/transactional.ts` calls `POST /v3/smtp/email` to send enquiry notifications and acknowledgements. It is the site's only Brevo integration, and it never touches contacts or lists.
 
-## Retired routes (HTTP 410)
+## Redirects and retired routes
 
-Defined in `src/lib/data/retired.ts` and enforced by `src/proxy.ts`. Responses carry `X-Robots-Tag: noindex`.
+- `src/lib/data/redirects.ts` holds all permanent redirects and is imported by `next.config.ts`. `next.config.ts` redirects run before the proxy. Host rules for `gtm.rayneops.dev` and `solutions.rayneops.dev` take effect only once those domains are attached to this project.
+- `src/lib/data/retired.ts` lists retired paths. `src/proxy.ts` answers them with HTTP 410 and a generic body that names no product.
 
-- Products: `/products/venturepilot`, `/products/orvia`, `/products/operyn`, `/products/raynechat`, `/products/rayneops-store`
-- Developer Hub: `/developer-hub` and subpaths
-- RayneChat early access: `/early-access` and subpaths
-- RayneChat and dispatch APIs: `/api/early-access/*`, `/api/integrations/raynechat/*`, `/api/cron/early-access`
-- Superseded services with no equivalent: `/solutions/workflow-automation`, `/solutions/data-research-intelligence`, `/solutions/custom-software-integration`
+## Indexing protection
 
-Retired routes are not redirected to unrelated pages. Paths that were never public, such as `/admin` and `/newsletter/*` token pages, return 404.
+`isIndexableDeployment` in `src/lib/config/site.ts` allows indexing only for a build on `rayneops.dev` that is not a Vercel preview. Otherwise `robots.txt` disallows everything and pages are `noindex`. Non-production Vercel deployments also send `X-Robots-Tag: noindex, nofollow`.
 
-## Unknown slugs
+## Security headers
 
-`src/proxy.ts` rewrites unknown product, Aeryn, solution, and insight slugs to an unmatched path, so Next returns a real 404 before streaming. This avoids soft 404s under Cache Components.
+Set in `next.config.ts` for every route: Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options`, Referrer-Policy and Permissions-Policy.
 
-## Layout
+## Cache Components
 
-```
-src/
-  app/                 Routes and API handlers (see tables above)
-  components/
-    layout/            Navbar, mobile menu, footer, breadcrumbs, cookie banner (loaded after hydration)
-    marketing/         Hero, product card, venture detail template, service card, article preview
-    forms/             Contact, project enquiry, newsletter, newsletter unsubscribe, privacy request
-    ui/                Button, status badge, section heading (level prop), CTA, FAQ
-    seo/               JSON-LD renderer
-  lib/
-    config/            site.ts (URLs, absolute URL helper), server-env.ts (enquiry recipient)
-    data/              products, ventures, services, insights, nav, status, retired, catalog
-    email/             Brevo transactional transport, templates, contact notification
-    newsletter/        brevo-contacts.ts: subscribe, double opt-in, suppression, unsubscribe
-    privacy/           cookie consent helpers, privacy-request email
-    validations/       Zod schemas (contact, enquiry, corporate)
-    rate-limit.ts      Upstash or in-memory limiter, scoped per form
-    http/              API helpers, bounded body reader, client POST helper
-    analytics/         consent-gated event hook (no provider loaded)
-    seo/               metadata builder, JSON-LD builders
-audit/                 Visual and interaction audits (separate Playwright config)
-e2e/                   End-to-end specs
-docs/archive/          Superseded documents, kept for reference
-```
-
-## Key decisions
-
-- **Unavailable is not success.** Each form returns 503 or 502 when its service is missing or refuses the request. A response says "sent" or "subscribed" only after Brevo accepts it.
-- **Provider acceptance is not inbox delivery.** The UI and documentation say so.
-- **Newsletter consent and suppression live in Brevo.** Consent evidence is written as contact attributes plus Brevo's double opt-in record. A previously unsubscribed address is never re-added by the site.
-- **Enquiry submitters are never added to lists.**
-- **Honeypots answer generically** and send nothing.
-- **Client bundle hygiene.** Client components import only pure modules. No server secret reaches the browser.
-- **Performance choices.** `partialPrefetching` is disabled, the header has no backdrop blur, and the cookie banner loads after hydration. These were measured with Lighthouse; see `PRELAUNCH_AUDIT.md`.
-
-## Testing
-
-- Unit (80 tests): schemas, Brevo Contacts behaviour with a mocked provider, Brevo transactional transport, enquiry route, retired-route matching, catalogue integrity, metadata and JSON-LD, rate limiter, utilities.
-- E2E (83 tests): navigation, products and Aeryn, six service pages, GTM boundaries, retired 410s, redirects, enquiry and contact forms (provider mocked, unconfigured, invalid, honeypot), newsletter and privacy unavailable states, removed admin routes, SEO and crawl controls.
-- Audit (47 tests): screenshots at 375, 768, and 1440 px; overflow; axe WCAG 2A/AA; keyboard focus; labelled controls; mobile menu.
+`cacheComponents` is on. Route handlers must not export `runtime` or `dynamic`. The contact form reads `?interest=` in the browser so the page stays static.

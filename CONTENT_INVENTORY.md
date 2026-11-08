@@ -1,28 +1,33 @@
 # Content inventory
 
-"Code" means typed content in the repository, changed through review.
+All content is typed into the repository and changed through review.
 
-| Content | Location | Editor | Source or verification |
-|---|---|---|---|
-| Active product (OpenOrbit) | `src/lib/data/products.ts` | Code | Capability statuses checked against the OpenOrbit repository: code present, not verified for release |
-| Aeryn Systems and ForgeMind | `src/lib/data/ventures.ts` | Code | ForgeMind statuses from its README and IMPLEMENTATION_STATUS.md |
-| Aeryn name | `NEXT_PUBLIC_AERYN_NAME` (default "Aeryn Systems") | Environment | Owner-approved "Aeryn Systems — by RayneOps" |
-| AI Automation offerings (six) | `src/lib/data/services.ts` | Code | Owner-approved names; examples labelled illustrative |
-| GTM content | `src/app/gtm/page.tsx` | Code | Managed service; platform described as under development, no signup |
-| Enquiry categories | `src/lib/validations/enquiry.ts` | Code | Separate GTM and AI Automation categories |
-| Contact service options | `src/lib/validations/contact.ts` | Code | Must match the service catalogue (unit-tested) |
-| Navigation and footer | `src/lib/data/nav.ts` | Code | Approved V3 items only |
-| Retired routes | `src/lib/data/retired.ts` | Code | Owner decisions |
-| Insights articles | `src/lib/data/insights.ts` | Code | Authored in-repo, dated |
-| Newsletter subscribers | Brevo Contacts | Brevo | Double opt-in; suppression list enforced by Brevo |
-| Enquiries and privacy requests | Email to the HQ inbox; not stored | Recipient inbox | Brevo acceptance only, not inbox delivery |
-| Earlier subscriber and early-access records | Separate legacy database | Owner | Preserved, not read by the site, pending verified migration |
-| Legal pages | `src/app/privacy`, `cookies`, `terms` | Code | Owner-reviewed; the privacy policy's provider paragraph was updated for the Brevo change |
+| Content | Location |
+|---|---|
+| Business name, contact details, founder link | `src/lib/config/site.ts` |
+| AI and automation offerings, FAQ | `src/lib/data/ai-automation.ts` |
+| GTM offerings, managed GTM, examples, FAQ | `src/lib/data/gtm.ts` |
+| Engagement process, responsibilities, safeguards | `src/lib/data/process.ts` |
+| Service-interest taxonomy | `src/lib/data/service-interests.ts` |
+| Navigation and footer | `src/lib/data/nav.ts` |
+| Homepage and About copy | `src/app/page.tsx`, `src/app/about/page.tsx` |
+| Legal text | `src/app/legal/page.tsx`, with limits in `src/lib/config/legal.ts` |
+| Redirects and retired routes | `src/lib/data/redirects.ts`, `src/lib/data/retired.ts` |
 
-## Not modelled
+## Rules
 
-- Services as an editable catalogue.
-- Insights categories, featured status, and author fields.
-- Newsletter issues and campaign scheduling (no sending is enabled).
-- Aeryn research updates as a dated log.
-- Client case studies. None exist, and none is shown.
+- Workflows and scenarios are illustrative and labelled as such. None describes a client or a result.
+- No client names, logos, testimonials, ratings, customer counts or outcome promises.
+- Do not describe RayneOps as incorporated or registered.
+- No page, metadata or structured data may name a discontinued product or venture. `src/lib/data/content.test.ts` and `e2e/content.spec.ts` enforce this.
+- `/legal` must match the running site. If a provider, form field, limit or browser storage behavior changes, update it in the same change.
+
+## Pilot and case studies
+
+NovrAcademy has agreed to take part in testing. Do not publish it as a customer, case study or testimonial, and do not display its logo.
+
+A future case study needs written permission and actual testing evidence, and should cover: client context and any relationship to RayneOps, problem and baseline, scope, systems involved, testing method, observations, measured outcomes if available, approved client feedback, limitations and next steps. Add it only when that evidence exists.
+
+## Facts not published
+
+These are unknown or undecided, and are left out rather than guessed: a fixed retention period, governing law, a postal address, lawful bases for processing, and a service area.

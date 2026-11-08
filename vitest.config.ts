@@ -14,6 +14,6 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
-    exclude: ["**/node_modules/**", "**/e2e/**", "**/audit/**"],
+    exclude: ["**/node_modules/**", "**/e2e/**", "**/.next/**"],
   },
 });

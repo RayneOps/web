@@ -2,10 +2,7 @@ export interface ApiData {
   ok?: boolean;
   message?: string;
   code?: string;
-  saved?: boolean;
-  sent?: boolean;
-  emailSent?: boolean;
-  fieldErrors?: Record<string, string[] | undefined>;
+  fieldErrors?: Record<string, string | undefined>;
 }
 
 export interface PostResult {
@@ -25,10 +22,6 @@ export async function postJson(url: string, body: unknown): Promise<PostResult> 
     const data = (await response.json().catch(() => ({}))) as ApiData;
     return { ok: response.ok && data.ok !== false, status: response.status, data };
   } catch {
-    return {
-      ok: false,
-      status: 0,
-      data: { code: "network_error", message: "We could not reach the server. Check your connection and try again." },
-    };
+    return { ok: false, status: 0, data: { code: "network_error" } };
   }
 }

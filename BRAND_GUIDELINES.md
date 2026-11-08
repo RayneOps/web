@@ -1,12 +1,12 @@
 # RayneOps brand specification (`rayneops-brand`)
 
-This is the reference for RayneOps' visual system and the one future RayneOps products should reuse. The implementation is in `src/app/globals.css` (tokens), `src/components/` (components), and `brand-assets/` (logo files). If this document and the code disagree, the code wins and this document must be updated.
+This is the reference for RayneOps' visual system. The implementation is in `src/app/globals.css` (tokens), `src/components/` (components), and `brand-assets/` (logo files). If this document and the code disagree, the code wins and this document must be updated.
 
 Do not copy Apple's proprietary assets, icons, or interface designs. The macOS-inspired qualities here (layered windows, restrained motion, soft shadows) are general design principles.
 
 ## Positioning
 
-RayneOps is an independent technology company with a portfolio of intelligent products. It is not a founder's personal site. The company is presented by its products and services, not by any individual.
+RayneOps is a service business: Agentic AI, Automation & GTM Engineering. It is not a founder's personal site. The company is presented by its services and how it works, not by any individual.
 
 ## Colour
 
@@ -20,7 +20,7 @@ RayneOps is an independent technology company with a portfolio of intelligent pr
 
 Semantic tokens (use these in components, not the raw hex values):
 
-| Token | Light | Dark (`.dark`, `.theme-obsidian`) |
+| Token | Light | Dark (`.theme-obsidian`) |
 |---|---|---|
 | `bg` | `#F6F8FC` | `#0B1020` |
 | `surface` | `#FFFFFF` | `#111830` |
@@ -77,10 +77,6 @@ A disabled "Visit Website (Coming Soon)" control uses reduced opacity and `curso
 - `prefers-reduced-motion: reduce` collapses all animation and transition durations to near zero (global rule in `globals.css`).
 - The hero graphic pulses slowly and stops under reduced motion.
 
-## Status badges
-
-Every venture shows its real status (`src/lib/data/status.ts`): Planned, Provisional, In Development, Private Alpha, Early Access, Beta, Coming Soon, or Live. Status is never decorated to look more mature than it is. "Live" is reserved for products that are generally available.
-
 ## Logo
 
 The mark is the geometric R: a stem, a straight-edged bowl, a diagonal leg, and a teal node. It is built from flat fills (no strokes). Use the SVG files in `brand-assets/`:
@@ -94,7 +90,7 @@ The mark is the geometric R: a stem, a straight-edged bowl, a diagonal leg, and 
 
 Clear space equals the stem width. Do not scale the icon-only mark below 20px; use `favicon.svg` at small sizes. Do not recolour outside the documented variants, stretch, or add effects.
 
-Generated 1200×630 Open Graph images are produced by `src/app/opengraph-image.tsx` and per-venture routes.
+Generated 1200×630 Open Graph images are produced by `src/app/opengraph-image.tsx`.
 
 ## Voice
 
