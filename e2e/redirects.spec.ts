@@ -9,18 +9,38 @@ function concretePath(source: string) {
 test.describe("permanent redirects", () => {
   for (const redirect of SITE_REDIRECTS) {
     const host = redirect.has?.[0].value;
-    test(`${host ?? "rayneops.dev"}${redirect.source}`, async ({ request }) => {
+    test(`${host ?? "default host "}${redirect.source}`, async ({ request }) => {
       const response = await request.get(concretePath(redirect.source), {
         maxRedirects: 0,
         headers: host ? { host } : {},
       });
       expect(response.status()).toBe(308);
-      expect(response.headers()["location"]).toBe(redirect.destination);
+      expect(response.headers()["location"]).toBe(redirect.destination.replace("/:path*", "/some/unknown/old-page"));
     });
   }
 
+  test("the apex domain redirects to www, keeping the path", async ({ request }) => {
+    const root = await request.get("/", { maxRedirects: 0, headers: { host: "rayneops.dev" } });
+    expect(root.status()).toBe(308);
+    expect(root.headers()["location"]).toBe("https://www.rayneops.dev");
+    const page = await request.get("/about", { maxRedirects: 0, headers: { host: "rayneops.dev" } });
+    expect(page.status()).toBe(308);
+    expect(page.headers()["location"]).toBe("https://www.rayneops.dev/about");
+  });
+
+  test("old apex URLs go straight to their final page", async ({ request }) => {
+    const response = await request.get("/solutions/digital-workplace", { maxRedirects: 0, headers: { host: "rayneops.dev" } });
+    expect(response.status()).toBe(308);
+    expect(response.headers()["location"]).toBe("https://www.rayneops.dev/ai-automation#business-process-automation");
+  });
+
+  test("the www host is served directly", async ({ request }) => {
+    expect((await request.get("/about", { maxRedirects: 0, headers: { host: "www.rayneops.dev" } })).status()).toBe(200);
+  });
+
   test("destinations resolve in one hop, with no chain", async ({ request }) => {
-    const seen = new Set(SITE_REDIRECTS.map((redirect) => new URL(redirect.destination, "https://rayneops.dev").pathname));
+    const finals = SITE_REDIRECTS.filter((redirect) => !redirect.destination.includes(":path"));
+    const seen = new Set(finals.map((redirect) => new URL(redirect.destination, "https://www.rayneops.dev").pathname));
     for (const path of seen) {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status(), path).toBe(200);

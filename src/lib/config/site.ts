@@ -11,8 +11,9 @@ export const WHATSAPP_URL = "https://wa.me/2348070804833";
 /** Verified on 8 November 2026: responds with HTTP 200 and identifies the founder of RayneOps. */
 export const FOUNDER_URL = "https://usman.rayneops.dev";
 
-export const PRODUCTION_ORIGIN = "https://rayneops.dev";
-const PRODUCTION_HOSTNAME = "rayneops.dev";
+export const PRODUCTION_ORIGIN = "https://www.rayneops.dev";
+const CANONICAL_HOSTNAME = "www.rayneops.dev";
+const APEX_HOSTNAME = "rayneops.dev";
 const DEFAULT_SITE_URL = "http://localhost:3000";
 
 type Env = Record<string, string | undefined>;
@@ -41,6 +42,8 @@ export function getSiteUrl(env: Env = process.env): URL {
   if (env.VERCEL_ENV === "production" && isLocal) {
     warnOnce(`Production deployment is using ${url.origin}. Set NEXT_PUBLIC_SITE_URL=${PRODUCTION_ORIGIN}.`);
   }
+  // www is the one canonical host, even if NEXT_PUBLIC_SITE_URL still names the apex domain.
+  if (url.hostname === APEX_HOSTNAME) url.hostname = CANONICAL_HOSTNAME;
   url.pathname = "/";
   url.search = "";
   url.hash = "";
@@ -56,5 +59,5 @@ export function absoluteUrl(path: string, env?: Env): string {
 /** Only a build for the production origin may be indexed. Preview and local builds never are. */
 export function isIndexableDeployment(env: Env = process.env): boolean {
   if (env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "development") return false;
-  return getSiteUrl(env).hostname === PRODUCTION_HOSTNAME;
+  return getSiteUrl(env).hostname === CANONICAL_HOSTNAME;
 }

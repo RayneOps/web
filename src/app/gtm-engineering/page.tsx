@@ -83,7 +83,7 @@ export default function GtmEngineeringPage() {
           id="gtm-services-heading"
           eyebrow="What we build"
           title="From a defined market to a measured pipeline"
-          description="Most engagements combine a few of these, scoped to what you actually need."
+          description="An engagement can combine several of these, scoped to what you actually need."
         />
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {GTM_OFFERINGS.map((offering) => (
@@ -173,7 +173,7 @@ export default function GtmEngineeringPage() {
 
       <Section tone="surface" labelledBy="gtm-faq-heading">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeading id="gtm-faq-heading" eyebrow="Questions" title="What buyers usually ask" />
+          <SectionHeading id="gtm-faq-heading" eyebrow="Questions" title="Common questions" />
           <FaqAccordion items={GTM_FAQ} />
         </div>
       </Section>

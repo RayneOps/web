@@ -88,7 +88,7 @@ const FAQ = [
   },
   {
     question: "How long does a project take?",
-    answer: "It depends on scope. We usually recommend a small first phase that can be tested quickly, and we give a timeline estimate in the proposal.",
+    answer: "It depends on scope. We recommend a small first phase that can be tested quickly, and we give a timeline estimate in the proposal.",
   },
   {
     question: "Will the automation act without a person?",
@@ -189,7 +189,7 @@ export default function HomePage() {
           id="examples-heading"
           eyebrow="Example workflows"
           title="What these systems do, step by step"
-          description="Two typical workflows. The human checkpoint is designed in from the start."
+          description="Two example workflows. The human checkpoint is designed in from the start."
         />
         <div className="mt-12 space-y-6">
           <WorkflowDiagram workflow={AI_OFFERINGS[1].workflow} />
@@ -267,7 +267,7 @@ export default function HomePage() {
           id="safeguards-heading"
           eyebrow="Safeguards"
           title="Automation with people in charge"
-          description="Every system we build follows the same four rules."
+          description="Every system we design follows the same four rules."
         />
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {OVERSIGHT_PRINCIPLES.map((principle) => (

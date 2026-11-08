@@ -139,7 +139,7 @@ export default function AiAutomationPage() {
 
       <Section tone="surface" labelledBy="ai-faq-heading">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <SectionHeading id="ai-faq-heading" eyebrow="Questions" title="What buyers usually ask" />
+          <SectionHeading id="ai-faq-heading" eyebrow="Questions" title="Common questions" />
           <FaqAccordion items={AI_FAQ} />
         </div>
       </Section>

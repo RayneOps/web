@@ -1,6 +1,6 @@
 # RayneOps website
 
-The public website of RayneOps at `https://rayneops.dev`: Agentic AI, Automation & GTM Engineering.
+The public website of RayneOps at `https://www.rayneops.dev`: Agentic AI, Automation & GTM Engineering.
 
 Seven pages: `/`, `/ai-automation`, `/gtm-engineering`, `/how-we-work`, `/about`, `/contact`, `/legal`.
 

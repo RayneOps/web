@@ -70,6 +70,43 @@ test.describe("metadata and structure", () => {
   });
 });
 
+test("no page emits the non-www origin in metadata or structured data", async ({ page }) => {
+  for (const path of PAGES) {
+    await page.goto(path);
+    expect(await page.content(), path).not.toMatch(/https:\/\/rayneops\.dev/);
+  }
+});
+
+test.describe("homepage workflow diagrams", () => {
+  test("both examples number 01 to 06 and follow the same six-step structure", async ({ page }) => {
+    await page.goto("/");
+    const figures = page.locator('section[aria-labelledby="examples-heading"] figure');
+    await expect(figures).toHaveCount(2);
+    for (let i = 0; i < 2; i += 1) {
+      const items = figures.nth(i).locator("ol > li");
+      await expect(items.locator("> span.rounded-full")).toHaveText(["01", "02", "03", "04", "05", "06"]);
+      await expect(items.locator("svg")).toHaveCount(0);
+      const kinds = (await items.locator("span.uppercase").allTextContents()).map((text) => text.replace(/^Step \d, /, "").trim());
+      expect(kinds.map((kind) => kind.toUpperCase())).toEqual(["TRIGGER", "AUTOMATED", "AI-ASSISTED", "AI-ASSISTED", "HUMAN CHECKPOINT", "OUTCOME"]);
+    }
+  });
+
+  test("the hero diagram describes the same six steps to assistive technology", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const description = await page.locator("#hero-diagram-desc").textContent();
+    expect(description).toMatch(/Step 1, Trigger.*Step 2, Automated.*Step 3, AI-assisted.*Step 4, AI-assisted.*Step 5, Human checkpoint.*Step 6, Outcome/);
+  });
+});
+
+test("approved copy is in place", async ({ page }) => {
+  await page.goto("/");
+  const text = (await page.locator("main").textContent()) ?? "";
+  expect(text).toContain("Every system we design follows");
+  expect(text).toContain("We recommend a small first phase");
+  expect(text).not.toMatch(/Every system we build|We usually recommend/);
+});
+
 test("sitemap lists exactly the approved pages under the production origin", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
   for (const path of PAGES) expect(xml).toContain(`<loc>${path === "/" ? ORIGIN : `${ORIGIN}${path}`}</loc>`);

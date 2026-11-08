@@ -12,25 +12,26 @@ const LEGAL_ANCHORS = new Set(["privacy", "terms", "cookies", "data-requests"]);
 const GTM_ANCHORS = new Set(["examples", MANAGED_GTM.id]);
 
 function parse(destination: string) {
-  const url = new URL(destination, "https://rayneops.dev");
+  const url = new URL(destination, "https://www.rayneops.dev");
   return { host: url.host, path: url.pathname, anchor: url.hash.slice(1) };
 }
 
+const FINAL_REDIRECTS = SITE_REDIRECTS.filter((redirect) => !redirect.destination.includes(":path"));
 const CORPORATE = SITE_REDIRECTS.filter((redirect) => !redirect.has);
 const hostRules = (host: string) => SITE_REDIRECTS.filter((redirect) => redirect.has?.[0].value === host);
 
 describe("redirect map", () => {
   it("is entirely permanent and lands only on approved pages on the canonical domain", () => {
-    for (const redirect of SITE_REDIRECTS) {
+    for (const redirect of FINAL_REDIRECTS) {
       expect(redirect.permanent).toBe(true);
       const { host, path } = parse(redirect.destination);
-      expect(host).toBe("rayneops.dev");
+      expect(host).toBe("www.rayneops.dev");
       expect(PAGES.has(path), `${redirect.source} -> ${path}`).toBe(true);
     }
   });
 
   it("uses only anchors that exist", () => {
-    for (const redirect of SITE_REDIRECTS) {
+    for (const redirect of FINAL_REDIRECTS) {
       const { path, anchor } = parse(redirect.destination);
       if (!anchor) continue;
       if (path === "/ai-automation") expect(AI_ANCHORS.has(anchor), anchor).toBe(true);
@@ -42,7 +43,7 @@ describe("redirect map", () => {
 
   it("has no chains: no destination is itself a redirect source", () => {
     const sources = new Set(CORPORATE.map((redirect) => redirect.source));
-    for (const redirect of SITE_REDIRECTS) expect(sources.has(parse(redirect.destination).path), redirect.source).toBe(false);
+    for (const redirect of FINAL_REDIRECTS) expect(sources.has(parse(redirect.destination).path), redirect.source).toBe(false);
   });
 
   it("does not shadow an approved page on the main domain", () => {
@@ -64,7 +65,7 @@ describe("redirect map", () => {
   });
 
   it("puts each subdomain's catch-all last among its rules", () => {
-    for (const host of ["gtm.rayneops.dev", "solutions.rayneops.dev"]) {
+    for (const host of ["rayneops.dev", "gtm.rayneops.dev", "solutions.rayneops.dev"]) {
       const rules = hostRules(host);
       expect(rules.at(-1)?.source).toBe("/:path*");
       expect(rules.filter((rule) => rule.source === "/:path*")).toHaveLength(1);

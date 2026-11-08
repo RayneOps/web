@@ -111,7 +111,7 @@ export const MANAGED_GTM = {
   ],
   deliverables: ["An agreed weekly operating rhythm", "Regular reports against agreed measures", "A written record of changes"],
   arrangement:
-    "Scope, hours, responsibilities and review points are set out in writing before the service starts. It normally follows an implementation, so the system being operated is documented and working.",
+    "Scope, hours, responsibilities and review points are set out in writing before the service starts. It follows an implementation, so the system being operated is documented and working.",
 };
 
 export const GTM_SERVICE_LIST = [...GTM_OFFERINGS, { id: MANAGED_GTM.id, name: MANAGED_GTM.name, summary: MANAGED_GTM.summary }];
@@ -185,10 +185,11 @@ export const GTM_EXAMPLE_WORKFLOW: Workflow = {
   title: "A new lead through qualification to a booked next step",
   scenario: "A prospect fills in a website form or replies to outreach.",
   steps: [
-    { kind: "trigger", label: "Lead captured", detail: "The lead enters the CRM with its source recorded." },
+    { kind: "trigger", label: "Lead captured", detail: "A form submission or reply brings the lead in, with its source recorded." },
+    { kind: "system", label: "Added to the CRM", detail: "The record is created with a named owner and a next task." },
     { kind: "ai", label: "Enriched and scored", detail: "Company details are added and the lead is scored against your criteria." },
-    { kind: "system", label: "Routed", detail: "A named owner and a next task are assigned." },
-    { kind: "human", label: "Reply approved", detail: "The owner reviews a drafted reply before it is sent." },
+    { kind: "ai", label: "Reply drafted", detail: "A reply is prepared for the owner, based on your approved messaging." },
+    { kind: "human", label: "Reply approved", detail: "The owner reviews the drafted reply before it is sent." },
     { kind: "output", label: "Next step tracked", detail: "The follow-up is scheduled and reported in the pipeline." },
   ],
 };

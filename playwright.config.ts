@@ -19,13 +19,13 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // E2E_SKIP_BUILD=1 reuses an existing build, which must have been made with NEXT_PUBLIC_SITE_URL=https://rayneops.dev.
+    // E2E_SKIP_BUILD=1 reuses an existing build, which must have been made with NEXT_PUBLIC_SITE_URL=https://www.rayneops.dev.
     command: process.env.E2E_SKIP_BUILD ? `npx next start -p ${PORT}` : `npx next build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 600_000,
     env: {
-      NEXT_PUBLIC_SITE_URL: "https://rayneops.dev",
+      NEXT_PUBLIC_SITE_URL: "https://www.rayneops.dev",
       BREVO_API_KEY: "",
       BREVO_SENDER_EMAIL: "",
       UPSTASH_REDIS_REST_URL: "",

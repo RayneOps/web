@@ -72,11 +72,11 @@ export const AI_OFFERINGS: AiOffering[] = [
       scenario: "A customer submits an enquiry through a website form.",
       steps: [
         { kind: "trigger", label: "Enquiry received", detail: "A form submission arrives with the customer's message." },
+        { kind: "system", label: "Details captured", detail: "The message and contact details are recorded in one place." },
         { kind: "ai", label: "Categorized", detail: "Topic and urgency are identified, with a confidence level." },
         { kind: "ai", label: "Response drafted", detail: "A reply is prepared from your approved answers." },
         { kind: "human", label: "Approval rule", detail: "Routine replies follow your rules; anything uncertain waits for a person." },
-        { kind: "system", label: "Routed", detail: "The request and a summary go to the right team member." },
-        { kind: "output", label: "Followed up", detail: "The conversation is logged and a follow-up is scheduled if needed." },
+        { kind: "output", label: "Routed and followed up", detail: "The right person receives a summary, and the conversation is logged." },
       ],
     },
     receives: [

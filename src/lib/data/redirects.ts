@@ -12,7 +12,7 @@ export interface SiteRedirect {
   has?: { type: "host"; value: string }[];
 }
 
-const ORIGIN = "https://rayneops.dev";
+const ORIGIN = "https://www.rayneops.dev";
 
 /** Old service paths mapped to their new sections, shared by the corporate and Solutions hosts. */
 const SOLUTION_PATHS: [string, string][] = [
@@ -78,4 +78,7 @@ const CORPORATE_PATHS: [string, string][] = [
 
 const CORPORATE: SiteRedirect[] = CORPORATE_PATHS.map(([source, destination]) => ({ source, destination, permanent: true }));
 
-export const SITE_REDIRECTS: SiteRedirect[] = [...GTM_HOST, ...SOLUTIONS_HOST, ...CORPORATE];
+// The apex rules come first and send old paths straight to their final page on www, so they never chain.
+const APEX_HOST = onHost("rayneops.dev", [...CORPORATE_PATHS, ["/:path*", "/:path*"]]);
+
+export const SITE_REDIRECTS: SiteRedirect[] = [...APEX_HOST, ...GTM_HOST, ...SOLUTIONS_HOST, ...CORPORATE];

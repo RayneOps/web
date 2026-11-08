@@ -1,5 +1,3 @@
-import { UserRound } from "lucide-react";
-
 import type { StepKind, Workflow } from "@/lib/data/workflows";
 import { cn } from "@/lib/utils";
 
@@ -64,13 +62,13 @@ export function WorkflowDiagram({ workflow, className }: { workflow: Workflow; c
                 className={cn(
                   "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold",
                   step.kind === "human"
-                    ? "border-human bg-human text-white"
+                    ? "border-human-text bg-human-text text-bg"
                     : step.kind === "output"
                       ? "border-fg bg-fg text-bg"
                       : "border-border-strong bg-surface text-fg-muted",
                 )}
               >
-                {step.kind === "human" ? <UserRound className="h-4 w-4" /> : String(index + 1).padStart(2, "0")}
+                {String(index + 1).padStart(2, "0")}
               </span>
               <div className={cn("ml-4 flex-1 pb-6 lg:ml-0 lg:mt-4 lg:pb-0 lg:pr-3", last && "pb-0")}>
                 <div className={cn("rounded-lg border p-3.5", NODE_CLASSES[step.kind])}>

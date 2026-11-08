@@ -1,120 +1,103 @@
-/**
- * Hero illustration: several kinds of input converge on an AI-assisted step, rules decide whether a
- * person reviews the result, and every path ends in a logged outcome. Original SVG, no product UI.
- * Connectors draw in once; under reduced motion the finished diagram is shown immediately.
- */
-const NODE = "fill-surface stroke-border-strong";
-const LABEL = "fill-fg font-display";
-const SUB = "fill-fg-muted";
+import { STEP_KIND_LABEL } from "@/components/diagrams/workflow-diagram";
+import type { StepKind, WorkflowStep } from "@/lib/data/workflows";
 
-const INPUTS = [
-  { y: 56, label: "Enquiry" },
-  { y: 178, label: "Document" },
-  { y: 300, label: "Lead or event" },
+/** The same six-step structure as the example workflows. Original SVG, no product UI. */
+export const HERO_STEPS: WorkflowStep[] = [
+  { kind: "trigger", label: "Request arrives", detail: "An enquiry, document or lead" },
+  { kind: "system", label: "Details captured", detail: "Recorded in one place" },
+  { kind: "ai", label: "Classified", detail: "Topic and urgency" },
+  { kind: "ai", label: "Response drafted", detail: "From approved content" },
+  { kind: "human", label: "Reviewed", detail: "A person approves or edits" },
+  { kind: "output", label: "Completed", detail: "Logged and followed up" },
 ];
 
+const NODE_WIDTH = 204;
+const NODE_HEIGHT = 124;
+const COLUMNS = [12, 258, 504];
+const ROWS = [24, 212];
+
+const NODE_TONE: Record<StepKind, string> = {
+  trigger: "fill-surface stroke-border-strong",
+  system: "fill-surface stroke-border-strong",
+  ai: "fill-accent-soft stroke-accent",
+  human: "fill-human-soft stroke-human",
+  output: "fill-fg stroke-fg",
+};
+
+const KIND_TONE: Record<StepKind, string> = {
+  trigger: "fill-fg-muted",
+  system: "fill-fg-muted",
+  ai: "fill-accent-text",
+  human: "fill-human-text",
+  output: "fill-bg",
+};
+
+function stepNumber(index: number) {
+  return String(index + 1).padStart(2, "0");
+}
+
+const DESCRIPTION = HERO_STEPS.map((step, index) => `Step ${index + 1}, ${STEP_KIND_LABEL[step.kind]}: ${step.label}. ${step.detail}.`).join(" ");
+
+/** Connectors draw in once; under reduced motion the finished diagram is shown immediately. */
 export function HeroDiagram({ className }: { className?: string }) {
+  const midTop = ROWS[0] + NODE_HEIGHT / 2;
+  const midBottom = ROWS[1] + NODE_HEIGHT / 2;
   return (
-    <svg viewBox="0 0 720 400" className={className} role="img" aria-labelledby="hero-diagram-title hero-diagram-desc">
-      <title id="hero-diagram-title">Illustrative automation workflow</title>
-      <desc id="hero-diagram-desc">
-        An enquiry, a document and a lead or system event feed an AI-assisted classification step. Rules then send the result either to
-        human review or to automatic handling within agreed limits. Both paths end in a logged outcome.
-      </desc>
+    <svg viewBox="0 0 720 360" className={className} role="img" aria-labelledby="hero-diagram-title hero-diagram-desc">
+      <title id="hero-diagram-title">Illustrative six-step automation workflow</title>
+      <desc id="hero-diagram-desc">{DESCRIPTION}</desc>
 
       <g fill="none" strokeWidth="1.5" className="stroke-fg-subtle">
-        <path pathLength={1} className="draw-path" d="M132 76 C152 76 152 198 172 198" />
-        <path pathLength={1} className="draw-path" d="M132 198 H172" />
-        <path pathLength={1} className="draw-path" d="M132 320 C152 320 152 198 172 198" />
-        <path pathLength={1} className="draw-path" d="M292 198 H330" />
-        <path pathLength={1} className="draw-path stroke-human" strokeWidth="2" d="M426 198 C446 198 446 124 466 124" />
-        <path pathLength={1} className="draw-path" d="M426 198 C446 198 446 272 466 272" />
-        <path pathLength={1} className="draw-path stroke-human" strokeWidth="2" d="M590 124 C609 124 609 198 628 198" />
-        <path pathLength={1} className="draw-path" d="M590 272 C609 272 609 198 628 198" />
+        <path pathLength={1} className="draw-path" d={`M216 ${midTop} H258`} />
+        <path pathLength={1} className="draw-path" d={`M462 ${midTop} H504`} />
+        <path pathLength={1} className="draw-path" d="M606 148 V174 Q606 180 600 180 H120 Q114 180 114 186 V212" />
+        <path pathLength={1} className="draw-path stroke-human" strokeWidth="2" d={`M216 ${midBottom} H258`} />
+        <path pathLength={1} className="draw-path stroke-human" strokeWidth="2" d={`M462 ${midBottom} H504`} />
       </g>
 
-      {INPUTS.map((input) => (
-        <g key={input.label}>
-          <rect x="12" y={input.y} width="120" height="40" rx="8" className={NODE} strokeWidth="1" />
-          <text x="72" y={input.y + 25} textAnchor="middle" fontSize="13" className={LABEL}>
-            {input.label}
-          </text>
-        </g>
-      ))}
-      <text x="72" y="30" textAnchor="middle" fontSize="11" letterSpacing="1.5" className={SUB}>
-        INPUTS
-      </text>
-
-      <rect x="172" y="164" width="120" height="68" rx="10" className="fill-accent-soft stroke-accent" strokeWidth="1.25" />
-      <text x="232" y="186" textAnchor="middle" fontSize="10" letterSpacing="1.2" className="fill-accent-text">
-        AI-ASSISTED
-      </text>
-      <text x="232" y="205" textAnchor="middle" fontSize="13" className={LABEL}>
-        Classify &amp;
-      </text>
-      <text x="232" y="221" textAnchor="middle" fontSize="13" className={LABEL}>
-        extract
-      </text>
-
-      <rect x="330" y="172" width="96" height="52" rx="10" className={NODE} strokeWidth="1" />
-      <text x="378" y="194" textAnchor="middle" fontSize="13" className={LABEL}>
-        Apply
-      </text>
-      <text x="378" y="211" textAnchor="middle" fontSize="13" className={LABEL}>
-        rules
-      </text>
-
-      <rect x="466" y="96" width="124" height="56" rx="10" className="fill-human-soft stroke-human" strokeWidth="1.5" />
-      <text x="528" y="119" textAnchor="middle" fontSize="13" className={LABEL}>
-        Human review
-      </text>
-      <text x="528" y="137" textAnchor="middle" fontSize="11" className={SUB}>
-        approve · edit
-      </text>
-      <text x="528" y="80" textAnchor="middle" fontSize="10" letterSpacing="1.2" className="fill-human-text">
-        WHEN UNSURE
-      </text>
-
-      <rect x="466" y="244" width="124" height="56" rx="10" className={NODE} strokeWidth="1" />
-      <text x="528" y="267" textAnchor="middle" fontSize="13" className={LABEL}>
-        Within rules
-      </text>
-      <text x="528" y="285" textAnchor="middle" fontSize="11" className={SUB}>
-        reply · update
-      </text>
-      <text x="528" y="326" textAnchor="middle" fontSize="10" letterSpacing="1.2" className={SUB}>
-        ROUTINE CASES
-      </text>
-
-      <rect x="628" y="170" width="80" height="56" rx="10" className="fill-fg" />
-      <text x="668" y="194" textAnchor="middle" fontSize="12" className="fill-bg font-display">
-        Outcome
-      </text>
-      <text x="668" y="211" textAnchor="middle" fontSize="11" className="fill-bg" opacity="0.75">
-        logged
-      </text>
+      {HERO_STEPS.map((step, index) => {
+        const x = COLUMNS[index % 3];
+        const y = ROWS[index < 3 ? 0 : 1];
+        const output = step.kind === "output";
+        return (
+          <g key={step.label}>
+            <rect x={x} y={y} width={NODE_WIDTH} height={NODE_HEIGHT} rx="12" className={NODE_TONE[step.kind]} strokeWidth="1.25" />
+            <text x={x + 16} y={y + 30} fontSize="12" fontWeight="600" letterSpacing="0.6" className={KIND_TONE[step.kind]}>
+              {stepNumber(index)} · {STEP_KIND_LABEL[step.kind].toUpperCase()}
+            </text>
+            <text x={x + 16} y={y + 66} fontSize="20" fontWeight="600" className={output ? "fill-bg font-display" : "fill-fg font-display"}>
+              {step.label}
+            </text>
+            <text x={x + 16} y={y + 96} fontSize="14" className={output ? "fill-bg" : "fill-fg-muted"}>
+              {step.detail}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
 
-const COMPACT_STEPS = [
-  { label: "Enquiry, document or lead", tone: "border border-border-strong bg-surface text-fg" },
-  { label: "AI-assisted classification", tone: "border border-accent-soft-border bg-accent-soft text-fg" },
-  { label: "Your rules applied", tone: "border border-border-strong bg-surface text-fg" },
-  { label: "Human review when unsure", tone: "border border-human-border bg-human-soft text-fg" },
-  { label: "Logged outcome", tone: "bg-fg text-bg" },
-];
+const COMPACT_TONE: Record<StepKind, string> = {
+  trigger: "border border-border-strong bg-surface text-fg",
+  system: "border border-border-strong bg-surface text-fg",
+  ai: "border border-accent-soft-border bg-accent-soft text-fg",
+  human: "border border-human-border bg-human-soft text-fg",
+  output: "bg-fg text-bg",
+};
 
-/** Small-screen version of the hero diagram: the same flow as a compact chain. */
+/** Small-screen version of the hero diagram: the same six steps as a compact list. */
 export function HeroDiagramCompact() {
   return (
-    <ol className="flex flex-col gap-2" aria-label="Illustrative automation workflow">
-      {COMPACT_STEPS.map((step, index) => (
+    <ol className="flex flex-col gap-2" aria-label="Illustrative six-step automation workflow">
+      {HERO_STEPS.map((step, index) => (
         <li key={step.label} className="flex items-center gap-3">
           <span aria-hidden="true" className="w-6 text-xs font-semibold text-fg-subtle">
-            {String(index + 1).padStart(2, "0")}
+            {stepNumber(index)}
           </span>
-          <span className={`rounded-md px-3 py-2 text-sm font-medium ${step.tone}`}>{step.label}</span>
+          <span className={`rounded-md px-3 py-2 text-sm font-medium ${COMPACT_TONE[step.kind]}`}>
+            {STEP_KIND_LABEL[step.kind]}: {step.label}
+          </span>
         </li>
       ))}
     </ol>

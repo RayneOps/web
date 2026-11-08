@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { isIndexableDeployment } from "@/lib/config/site";
+import { absoluteUrl, getSiteUrl, isIndexableDeployment } from "@/lib/config/site";
 import { PUBLIC_ROUTES } from "@/lib/data/routes";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbSchema, organizationSchema, serializeJsonLd, servicesSchema } from "@/lib/seo/schema";
+import { breadcrumbSchema, organizationSchema, serializeJsonLd, servicesSchema, websiteSchema } from "@/lib/seo/schema";
 
-const ORIGIN = "https://rayneops.dev";
+const ORIGIN = "https://www.rayneops.dev";
 
 describe("serializeJsonLd", () => {
   it("cannot close the script element or inject markup", () => {
@@ -56,6 +56,7 @@ describe("structured data", () => {
 describe("indexing protection", () => {
   it.each([
     [{ NEXT_PUBLIC_SITE_URL: ORIGIN }, true],
+    [{ NEXT_PUBLIC_SITE_URL: "https://rayneops.dev", VERCEL_ENV: "production" }, true],
     [{ NEXT_PUBLIC_SITE_URL: ORIGIN, VERCEL_ENV: "production" }, true],
     [{ NEXT_PUBLIC_SITE_URL: ORIGIN, VERCEL_ENV: "preview" }, false],
     [{ NEXT_PUBLIC_SITE_URL: ORIGIN, VERCEL_ENV: "development" }, false],
@@ -82,6 +83,31 @@ describe("indexing protection", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", ORIGIN);
     vi.stubEnv("VERCEL_ENV", "preview");
     expect(buildPageMetadata({ title: "t", description: "d", path: "/" }).robots).toEqual({ index: false, follow: false });
+  });
+});
+
+describe("canonical host", () => {
+  it("normalizes an apex NEXT_PUBLIC_SITE_URL to www, so production stays indexable", () => {
+    const env = { NEXT_PUBLIC_SITE_URL: "https://rayneops.dev", VERCEL_ENV: "production" };
+    expect(getSiteUrl(env).origin).toBe(ORIGIN);
+    expect(absoluteUrl("/about", env)).toBe(`${ORIGIN}/about`);
+    expect(isIndexableDeployment(env)).toBe(true);
+  });
+
+  it("aligns canonical, Open Graph, sitemap, robots and JSON-LD when the apex is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://rayneops.dev");
+    vi.stubEnv("VERCEL_ENV", "production");
+    const page = buildPageMetadata({ title: "t", description: "d", path: "/about" });
+    expect(page.alternates?.canonical).toBe(`${ORIGIN}/about`);
+    expect(page.openGraph?.url).toBe(`${ORIGIN}/about`);
+    expect(sitemap()[0].url).toBe(ORIGIN);
+    expect(robots().sitemap).toBe(`${ORIGIN}/sitemap.xml`);
+    expect(organizationSchema()).toMatchObject({ "@id": `${ORIGIN}/#organization`, url: ORIGIN, logo: `${ORIGIN}/icon.svg` });
+    expect(websiteSchema()).toMatchObject({ url: ORIGIN });
+  });
+
+  it("leaves other hosts alone", () => {
+    expect(getSiteUrl({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000" }).origin).toBe("http://localhost:3000");
   });
 });
 

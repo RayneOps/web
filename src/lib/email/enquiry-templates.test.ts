@@ -47,6 +47,7 @@ describe("enquiry emails", () => {
 
   it("uses only the consolidated identity", () => {
     const all = JSON.stringify([enquiryNotificationEmail(enquiry, NOW), enquiryAcknowledgementEmail(enquiry)]);
+    expect(all).toContain("www.rayneops.dev");
     expect(all).not.toMatch(/RayneOps (Solutions|GTM)|solutions\.rayneops|gtm\.rayneops/);
   });
 });

@@ -1,6 +1,6 @@
 import { PUBLIC_ROUTES } from "../src/lib/data/routes";
 
-export const ORIGIN = "https://rayneops.dev";
+export const ORIGIN = "https://www.rayneops.dev";
 export const PAGES: string[] = PUBLIC_ROUTES.map((route) => route.path);
 export const VIEWPORTS = [
   { name: "mobile", width: 375, height: 812 },

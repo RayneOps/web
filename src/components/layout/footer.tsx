@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/marketing/logo";
-import { BUSINESS_EMAIL, CORE_MESSAGE, POSITIONING, WHATSAPP_DISPLAY, WHATSAPP_URL } from "@/lib/config/site";
+import { BUSINESS_EMAIL, CORE_MESSAGE, POSITIONING, WHATSAPP_URL } from "@/lib/config/site";
 import { footerNav } from "@/lib/data/nav";
 
 const linkClass = "text-sm text-fg-muted underline decoration-border-strong underline-offset-4 transition-colors hover:text-fg";
@@ -18,12 +18,12 @@ export function Footer() {
             <ul className="mt-5 space-y-2">
               <li>
                 <a href={`mailto:${BUSINESS_EMAIL}`} className={linkClass}>
-                  {BUSINESS_EMAIL}
+                  Email us
                 </a>
               </li>
               <li>
                 <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  WhatsApp {WHATSAPP_DISPLAY}
+                  WhatsApp
                 </a>
               </li>
             </ul>

@@ -12,7 +12,7 @@ import {
   RATE_LIMIT_RECORD_MAX_MINUTES,
   RATE_LIMIT_WINDOW_MINUTES,
 } from "@/lib/config/legal";
-import { BUSINESS_EMAIL, WHATSAPP_DISPLAY, WHATSAPP_URL } from "@/lib/config/site";
+import { BUSINESS_EMAIL, WHATSAPP_URL } from "@/lib/config/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 const PATH = "/legal";
@@ -32,8 +32,8 @@ export const metadata: Metadata = buildPageMetadata({
  *  - browser storage:  checked in e2e/legal.spec.ts
  */
 
-const mail = <a href={`mailto:${BUSINESS_EMAIL}`}>{BUSINESS_EMAIL}</a>;
-const privacyMail = <a href={`mailto:${BUSINESS_EMAIL}?subject=Privacy%20request`}>{BUSINESS_EMAIL}</a>;
+const mail = <a href={`mailto:${BUSINESS_EMAIL}`}>Email us</a>;
+const privacyMail = <a href={`mailto:${BUSINESS_EMAIL}?subject=Privacy%20request`}>Privacy enquiries</a>;
 
 const TOC = [
   { href: "#privacy", label: "Privacy" },
@@ -85,9 +85,9 @@ export default function LegalPage() {
 
         <div className="legal-prose mt-6">
           <p>
-            This website, rayneops.dev, is operated by <strong>RayneOps</strong>, an unregistered business brand operating in Nigeria. In this
-            page, &ldquo;RayneOps&rdquo;, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean RayneOps as the operator of this website. For any question
-            about this page, write to {mail}.
+            This website, www.rayneops.dev, is operated by <strong>RayneOps</strong>, an unregistered business brand operating in Nigeria. In this
+            page, &ldquo;RayneOps&rdquo;, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean RayneOps as the operator of this website. Questions about this
+            page: {mail}.
           </p>
         </div>
 
@@ -160,7 +160,7 @@ export default function LegalPage() {
             </p>
             <p>
               Automated spam checks can stop a submission from being delivered. They make no other decision about you. If you think a genuine
-              enquiry was blocked, email {mail}.
+              enquiry was blocked: {mail}.
             </p>
 
             <h3 id="service-providers">Service providers</h3>
@@ -216,7 +216,7 @@ export default function LegalPage() {
             </p>
 
             <h3>Children</h3>
-            <p>This website is intended for businesses and professionals. It is not directed at children. If you believe a child has submitted information, contact {mail} and we will delete it.</p>
+            <p>This website is intended for businesses and professionals. It is not directed at children. If you believe a child has submitted information, tell us and we will delete it: {mail}.</p>
 
             <h3>Changes to this notice</h3>
             <p>We may update this page when our practices, providers or legal requirements change. The date at the top shows when it last changed.</p>
@@ -267,7 +267,7 @@ export default function LegalPage() {
               <li>probe, scan or test the website&rsquo;s vulnerability without our written permission; or</li>
               <li>introduce malware, interfere with the website&rsquo;s operation, or scrape it in a way that places an unreasonable load on it.</li>
             </ul>
-            <p>If you believe you have found a security issue, please report it to {mail}.</p>
+            <p>If you believe you have found a security issue, please tell us: {mail}.</p>
 
             <h3>Intellectual property</h3>
             <p>
@@ -330,7 +330,7 @@ export default function LegalPage() {
 
             <h3>Making a request</h3>
             <ol>
-              <li>Email {privacyMail} with the subject line &ldquo;Privacy request&rdquo;.</li>
+              <li>Write to us using this link, which fills in the subject line &ldquo;Privacy request&rdquo;: {privacyMail}.</li>
               <li>Tell us what you would like us to do, and the email address you used with us.</li>
               <li>We may ask you to confirm your identity, so that we do not disclose or delete someone else&rsquo;s information.</li>
               <li>We will handle your request in line with the law that applies to it.</li>
@@ -339,9 +339,9 @@ export default function LegalPage() {
 
             <h3>Contact</h3>
             <p>
-              Email: {mail}. WhatsApp:{" "}
+              {mail} or message us on{" "}
               <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                {WHATSAPP_DISPLAY}
+                WhatsApp
               </a>
               . To send a project enquiry, use the <Link href="/contact">contact page</Link>.
             </p>

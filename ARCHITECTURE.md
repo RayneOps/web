@@ -42,7 +42,7 @@ There is no database, no user accounts and no authenticated area. All seven page
 
 ## Indexing protection
 
-`isIndexableDeployment` in `src/lib/config/site.ts` allows indexing only for a build on `rayneops.dev` that is not a Vercel preview. Otherwise `robots.txt` disallows everything and pages are `noindex`. Non-production Vercel deployments also send `X-Robots-Tag: noindex, nofollow`.
+`isIndexableDeployment` in `src/lib/config/site.ts` allows indexing only for a build whose canonical host is `www.rayneops.dev` and that is not a Vercel preview. An apex `NEXT_PUBLIC_SITE_URL` is normalized to `www`. Otherwise `robots.txt` disallows everything and pages are `noindex`. Non-production Vercel deployments also send `X-Robots-Tag: noindex, nofollow`.
 
 ## Security headers
 

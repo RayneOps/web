@@ -22,9 +22,20 @@ test.describe("legal page", () => {
   test("privacy requests go to the published email, with the right contact details", async ({ page }) => {
     await page.goto("/legal");
     const requests = page.locator('section[id="data-requests"]');
-    await expect(requests.getByRole("link", { name: "rayneops.hq@gmail.com" }).first()).toHaveAttribute("href", "mailto:rayneops.hq@gmail.com?subject=Privacy%20request");
-    await expect(requests.getByRole("link", { name: "+234 807 080 4833" })).toHaveAttribute("href", "https://wa.me/2348070804833");
+    await expect(requests.getByRole("link", { name: "Privacy enquiries" })).toHaveAttribute("href", "mailto:rayneops.hq@gmail.com?subject=Privacy%20request");
+    await expect(requests.getByRole("link", { name: "Email us" })).toHaveAttribute("href", "mailto:rayneops.hq@gmail.com");
+    await expect(requests.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/2348070804833");
     expect((await requests.textContent()) ?? "").toMatch(/copy[\s\S]*correct or delete[\s\S]*regulator/);
+  });
+
+  test("shows descriptive contact links instead of raw details, in /legal and the footer", async ({ page }) => {
+    await page.goto("/legal");
+    const footer = page.getByRole("contentinfo");
+    const visible = `${await page.locator("main").innerText()} ${await footer.innerText()}`;
+    expect(visible).not.toContain("rayneops.hq@gmail.com");
+    expect(visible).not.toContain("234 807");
+    await expect(footer.getByRole("link", { name: "Email us" })).toHaveAttribute("href", "mailto:rayneops.hq@gmail.com");
+    await expect(footer.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/2348070804833");
   });
 
   test("has no form and no newsletter or subscription content", async ({ page }) => {

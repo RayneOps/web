@@ -4,7 +4,7 @@ Never commit real values. Production values belong in Vercel, marked Sensitive w
 
 | Variable | Required in production | Sensitive | Purpose |
 |---|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Yes: `https://rayneops.dev` | No | Canonical URLs, sitemap, robots. Any other host is not indexable |
+| `NEXT_PUBLIC_SITE_URL` | Yes: `https://www.rayneops.dev` | No | Canonical URLs, sitemap, robots. An apex value is treated as `www`; any other host is not indexable |
 | `BREVO_API_KEY` | Yes | Yes | Transactional email |
 | `BREVO_SENDER_EMAIL` | Yes | No | Verified Brevo sender |
 | `BREVO_SENDER_NAME` | No (default `RayneOps`) | No | Sender display name |

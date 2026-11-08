@@ -45,6 +45,19 @@ describe("source content", () => {
     }
   });
 
+  it("makes no claim of past projects, clients or typical buyers", () => {
+    for (const { file, text } of FILES) {
+      expect(text, file).not.toMatch(/every system we build|we usually recommend|buyers usually|most engagements|our clients|past clients have|we have delivered/i);
+    }
+  });
+
+  it("uses only the www host for the site's own absolute URLs", () => {
+    for (const { file, text } of FILES) {
+      if (ROUTING_ONLY.has(file)) continue;
+      expect(text, file).not.toMatch(/https:\/\/rayneops\.dev\/\S*[^"]|"https:\/\/rayneops\.dev"/);
+    }
+  });
+
   it("makes no incorporation or registration claim", () => {
     for (const { file, text } of FILES) {
       if (file === path.normalize("lib/config/legal.ts")) continue;

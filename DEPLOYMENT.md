@@ -4,7 +4,7 @@ Keep `gtm.rayneops.dev` and `solutions.rayneops.dev` running until each step bel
 
 ## 1. Before deploying
 
-1. In the `rayneops.dev` Vercel project, set the production variables in `ENVIRONMENT.md`. Add `RATE_LIMIT_HMAC_SECRET` before the deployment, or every enquiry returns 503.
+1. In the `www.rayneops.dev` Vercel project, set the production variables in `ENVIRONMENT.md`. Add `RATE_LIMIT_HMAC_SECRET` before the deployment, or every enquiry returns 503.
 2. Confirm the Brevo sender is verified, and check SPF, DKIM and DMARC.
 3. Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e`.
 
@@ -24,7 +24,7 @@ Deploy a preview and confirm that it sends `X-Robots-Tag: noindex, nofollow` and
 
 Do this soon after step 3: until it is done, the footers of the old GTM and Solutions sites link to pages that now redirect or return 410.
 
-1. At a quiet time, remove `gtm.rayneops.dev` from its Vercel project and add it to the `rayneops.dev` project. Follow the DNS record Vercel shows, if it asks for one.
+1. At a quiet time, remove `gtm.rayneops.dev` from its Vercel project and add it to the `www.rayneops.dev` project. Follow the DNS record Vercel shows, if it asks for one.
 2. Check every old GTM URL returns 308 to the expected page.
 3. Repeat for `solutions.rayneops.dev`.
 4. If those subdomains are verified in Search Console, use the Change of Address tool. Bing has an equivalent site-move tool.

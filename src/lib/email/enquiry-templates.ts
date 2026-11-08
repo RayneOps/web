@@ -7,7 +7,7 @@ import { SITE_NAME } from "@/lib/config/site";
 import { serviceInterestLabel } from "@/lib/data/service-interests";
 import type { Enquiry } from "@/lib/validation/enquiry";
 
-const SOURCE_HOST = "rayneops.dev";
+const SOURCE_HOST = "www.rayneops.dev";
 
 export function escapeHtml(value: string): string {
   return value
